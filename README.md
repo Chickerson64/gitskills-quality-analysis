@@ -9,7 +9,7 @@ See the [official challenge](https://2027.msrconf.org/track/msr-2027-mining-chal
 
 ## Status
 
-Phase 0 establishes the research plan, collaboration workflow, and Python environment. Empirical work begins with a sample feasibility audit. The comparison cohort, measurement definitions, and analysis methods are pending team review.
+Phase 1 profiles the pinned official GitSkills sample. See the [acquisition and validation commands](docs/DATA_PROVENANCE.md) and [exploratory results](docs/EXPLORATION.md). The comparison cohort, measurement definitions, and analysis methods are pending team review.
 
 ## Repository guide
 
@@ -18,7 +18,7 @@ Phase 0 establishes the research plan, collaboration workflow, and Python enviro
 | [INTENT.md](INTENT.md), [SPEC.md](SPEC.md), [PLAN.md](PLAN.md) | Research objectives, requirements, and milestones |
 | [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md) | Agent instructions and contributor workflow |
 | [docs/](docs/) | Sources, decisions, and project, AI, and experiment logs |
-| [src/gitskills_quality/](src/gitskills_quality/), [tests/](tests/) | Python research package scaffold and smoke test |
+| [src/gitskills_quality/](src/gitskills_quality/), [tests/](tests/) | Sample acquisition, exploration, and dataset-free tests |
 
 Use `data/` for local datasets and `outputs/` for generated analysis artifacts. Git ignores both directories.
 

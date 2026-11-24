@@ -12,3 +12,10 @@
 - Ruff lint and format checks passed. Pytest passed the single import smoke test.
 - `git diff --check` passed. `git check-ignore` confirmed representative dataset, output, environment, credentials, and cache paths.
 - Verified the lockfile and local Markdown links. A separate read-only Codex reviewer repeated the checks, reviewed the scope and sources, and flagged that setup and pytest use the source tree differently. The README now explains both.
+
+## 2026-11-24 · Phase 1 sample exploration
+
+- Created `codex/phase-1-dataset-exploration` from the checked-out Phase 0 foundation. The local `main` did not yet contain that foundation. The requested branch command used the existing Phase 0 work as its base.
+- Delivered the pinned acquisition and validation workflow, exploratory profile, data dictionary, metric feasibility matrix, comparator screen, and replayable validation skill. See [EXPLORATION.md](EXPLORATION.md) and [DECISIONS.md](DECISIONS.md).
+- Focused `uv run --locked pytest tests/test_phase1_sample.py` passed four tests. The full `uv run --locked pytest` passed five. `uv run --locked ruff check .`, `uv run --locked ruff format --check .`, and `git diff --check` passed. The ZIP, DB, and generated outputs were confirmed Git-ignored. The [experiment log](EXPERIMENT_LOG.md) records acquisition, regeneration, and rerun commands. The [AI usage log](AI_USAGE.md) records the independent review.
+- Team approval, collaborator replication, and the historical comparator and follow-up pilots remain open.

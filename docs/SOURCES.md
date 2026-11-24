@@ -9,3 +9,5 @@ Reviewed on 2026-11-24. Phase 0 consulted public documentation pages.
 | [GitSkills full Parquet mirror](https://huggingface.co/datasets/mvaccargiu/gitskills) | Full dataset card and partitioned mirror referenced by the challenge. |
 
 For Phase 1 acquisition, record the exact revision or archive identifier, checksum, retrieval date, and schema version when available. Verify the documented relationships and coverage against the pinned sample before relying on them.
+
+Phase 1 verified the [pinned sample and companion documentation](DATA_PROVENANCE.md) against local SQLite records. The [data dictionary](DATA_DICTIONARY.md) records observed departures from upstream descriptions.
