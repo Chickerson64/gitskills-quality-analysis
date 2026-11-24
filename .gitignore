@@ -221,3 +221,27 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# GitSkills datasets and local analysis outputs
+/data/
+/datasets/
+/outputs/
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.sqlite*-journal
+*.sqlite*-shm
+*.sqlite*-wal
+*.parquet
+*.zip
+
+# Local credentials and OS metadata
+.env.*
+!.env.example
+/secrets/
+*.pem
+*.key
+.DS_Store
