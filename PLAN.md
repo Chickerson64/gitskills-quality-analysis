@@ -10,6 +10,10 @@ Phase 1 is the current implementation scope. Phase 2 depends on team approval of
 | 3. Analysis and replication | Proposed | After pilot review and a decision on data scale, run the approved analysis and sensitivity checks. Have a teammate independently reproduce a selected result. |
 | 4. Results handoff | Proposed | Deliver traceable artifacts and limitations from verified runs. The team writes the academic report. |
 
+## Team work tracking
+
+Broad implementation work is tracked in GitHub Issues [#3–#9](https://github.com/Chickerson64/gitskills-quality-analysis/issues). The private [GitSkills Research Roadmap project board](https://github.com/users/Chickerson64/projects/1) tracks this work. Keep Phase 2 work proposed until the team approves definitions and cohorts.
+
 ## Phase 1 exit criteria
 
 - Another teammate can reproduce sample acquisition and schema profiling from recorded commands and identifiers.
