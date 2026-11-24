@@ -1,0 +1,28 @@
+# GitSkills sample provenance
+
+| Item | Recorded value |
+| --- | --- |
+| Source | Official GitSkills MSR 2027 sample repository, revision `fff3df93beeee51a5444450891751f143e38da3e` |
+| Retrieved | 2026-11-24 from the revision-specific raw GitHub URL |
+| Archive | `agent_skills_sample.zip`, 86,721,947 bytes |
+| Archive SHA-256 | `28a83ce750abde8fb904bc23191cb877a3645a1600eb326069fb2c18e7246fe8` |
+| Member | `agent_skills_sample.db`, 290,955,264 bytes |
+| Database SHA-256 | `683888c923a51952fb66f83f21351ed5bf1127ddddf380e517592ae27c367658` |
+| Format | UTF-8 SQLite, `PRAGMA user_version = 0`. Use the SHA-256 as the schema and data release identifier. |
+
+The authors selected the 13,000 lowest distinct Git blob hashes and included the source dataset's occurrences and associated records for those groups. The result represents groups found by the July 2026 collection. Repository counts are conditional on inclusion of the selected hashes. GitHub code search limits branch, file size, activity, repository size, and fork visibility. Sources include the [pinned sample README](https://github.com/giuseppedestefanis/gitskills-sample/blob/fff3df93beeee51a5444450891751f143e38da3e/README.md), [pinned ZIP](https://raw.githubusercontent.com/giuseppedestefanis/gitskills-sample/fff3df93beeee51a5444450891751f143e38da3e/agent_skills_sample.zip), and [official challenge](https://2027.msrconf.org/track/msr-2027-mining-challenge).
+
+The companion dataset card states CC BY 4.0 for metadata and aggregation, with file text governed by its source repository license. The pinned sample repository has no separate license file. Repository license values are incomplete and cannot establish the license for every file or every copy. Keep source text local and verify file-specific permissions before redistribution. [Companion dataset license statement](https://huggingface.co/datasets/mvaccargiu/gitskills#license)
+
+## Reproduce from the repository root
+
+Use Python 3.13 and uv. Acquisition needs HTTPS access to `raw.githubusercontent.com`, no GitHub credentials, and about 361 MiB for the ZIP and extracted database together. The first environment sync may require access to package indexes. Validation and profiling run offline after setup and acquisition.
+
+```sh
+uv sync --locked --python 3.13
+PYTHONPATH=src uv run --locked python -m gitskills_quality.sample
+PYTHONPATH=src uv run --locked python -m gitskills_quality.sample --validate-only
+PYTHONPATH=src uv run --locked python -m gitskills_quality.explore --output-dir outputs/phase1
+```
+
+Acquisition verifies exact sizes and SHA-256 hashes, extracts the single expected member into a temporary file, runs SQLite integrity validation, and publishes verified files. Existing mismatches produce an error. Move a mismatching file out of the acquisition directory before retrying. The profiler validates the DB and opens it read-only. Keep inputs in Git-ignored `data/` and generated files in Git-ignored `outputs/`. See the [data dictionary](DATA_DICTIONARY.md) and [exploratory results](EXPLORATION.md).

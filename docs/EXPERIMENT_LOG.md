@@ -9,3 +9,25 @@ For each future run, record:
 - Reproduction command, parameters, random seed if used, and output paths.
 - Observed outcome, missingness or exclusions, deviations, and limitations.
 - Links to applicable decisions and review or replication evidence.
+
+## 2026-11-24 · P1-01 · Sample acquisition and profile
+
+Codex ran the Phase 1 exploratory audit for RQs 4.1 and 4.2 from the uncommitted `codex/phase-1-dataset-exploration` working tree, based on foundation commit `c404bda`. The pinned release and both SHA-256 values are in [DATA_PROVENANCE.md](DATA_PROVENANCE.md). The environment used Python 3.13.18, the project uv lockfile, Matplotlib 3.11.2, and langdetect 1.0.9 with seed 0.
+
+```sh
+PYTHONPATH=src uv run --locked python -m gitskills_quality.sample --data-dir data/reacquisition-check
+cmp data/agent_skills_sample.zip data/reacquisition-check/agent_skills_sample.zip
+cmp data/agent_skills_sample.db data/reacquisition-check/agent_skills_sample.db
+PYTHONPATH=src uv run --locked python -m gitskills_quality.sample --validate-only
+PYTHONPATH=src uv run --locked python -m gitskills_quality.explore --output-dir outputs/phase1
+PYTHONPATH=src uv run --locked python -m gitskills_quality.explore --output-dir outputs/phase1-recheck
+diff -qr outputs/phase1 outputs/phase1-recheck
+```
+
+The initial raw download used curl against the same pinned URL. A clean-directory rerun of the acquisition command downloaded the archive and both `cmp` checks passed. SHA-256 and SQLite integrity validation passed. Network access for retrieval needed sandbox escalation. The managed shell used writable temporary locations for `UV_CACHE_DIR` and `MPLCONFIGDIR`.
+
+The profile reproduced 29,786 occurrences, 13,000 content groups, 11,841 repositories, zero logical join orphans, and 3,010 usable histories. It verified all 13,016 stored texts by Git blob hash and found 150 last-commit timestamps later than occurrence discovery. Two runs produced 20 byte-identical files, including JSON, CSV, PNG, and SVG. The review agent reproduced the profile in an isolated temporary location. The [exploratory record](EXPLORATION.md) defines units, exclusions, and figures.
+
+## 2026-11-24 · P1-02 · Feasibility checks
+
+Read-only `sqlite3` queries in the [metric feasibility record](METRIC_FEASIBILITY.md) reproduced chronology and coverage. The [cohort screen](SOURCE_CODE_COHORT.md) reproduced 966 Python, 775 TypeScript, and 367 JavaScript candidate repositories. The corrected sibling query found 3,876 nonempty-text files matching the three extensions across 805 repositories. These are available candidate counts under the documented filters. Historical revision recovery and longitudinal edit coverage remain unmeasured. No comparator files were downloaded for this screen.
