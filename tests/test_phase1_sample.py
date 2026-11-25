@@ -1,5 +1,7 @@
+import csv
 import hashlib
 import io
+import json
 import sqlite3
 from contextlib import closing
 from zipfile import ZipFile
@@ -7,6 +9,11 @@ from zipfile import ZipFile
 import pytest
 
 from gitskills_quality import sample
+from gitskills_quality.basic_metrics import (
+    CSV_FIELDS,
+    compute_skill_metrics,
+    write_outputs,
+)
 from gitskills_quality.explore import language_input, profile
 
 
@@ -131,6 +138,47 @@ def test_profile_preserves_distinct_units_and_uses_compound_join(database):
     }
     licenses = next(row for row in missing if row["field"] == "license")
     assert (licenses["n"], licenses["null"], licenses["blank_text"]) == (2, 1, 1)
+
+
+def test_basic_metrics_export_one_row_per_hash_without_text(database, tmp_path):
+    with closing(sample.open_database(database)) as db:
+        rows = compute_skill_metrics(db)
+
+    by_hash = {row["file_sha"]: row for row in rows}
+    assert len(rows) == 2
+    assert sorted(row["copy_count"] for row in rows) == [1, 2]
+    copied = next(row for row in rows if row["copy_count"] == 2)
+    assert copied["file_bytes"] == 8
+    assert copied["characters"] == 7
+    assert copied["physical_lines"] == 2
+    assert copied["nonblank_lines"] == 2
+    assert copied["body_chars"] == 7
+    assert copied["additional_occurrences"] == 1
+    assert copied["repository_count"] == 2
+
+    csv_path, metadata_path = write_outputs(tmp_path, rows, sample.DATABASE_SHA256)
+    with csv_path.open(encoding="utf-8", newline="") as stream:
+        exported = list(csv.DictReader(stream))
+    metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+
+    assert tuple(exported[0]) == CSV_FIELDS
+    assert {row["file_sha"] for row in exported} == set(by_hash)
+    assert "content" not in exported[0]
+    assert metadata["row_count"] == 2
+    assert metadata["raw_skill_text_included"] is False
+    assert metadata["database_sha256"] == sample.DATABASE_SHA256
+
+
+def test_basic_metrics_reject_content_that_does_not_match_its_hash(database):
+    with closing(sqlite3.connect(database)) as db:
+        db.execute(
+            "UPDATE artifacts SET content = 'changed' WHERE dedup_primary = 1 "
+            "AND repo_full_name = 'o/a'"
+        )
+        db.commit()
+    with closing(sample.open_database(database)) as db:
+        with pytest.raises(ValueError, match="does not match hash"):
+            compute_skill_metrics(db)
 
 
 def test_acquire_validates_download_and_rejects_corruption(

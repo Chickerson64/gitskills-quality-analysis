@@ -2,6 +2,8 @@
 
 These are candidates for team approval. GitSkills sampled the 13,000 lowest distinct blob hashes from its July 2026 snapshot and retained all their observed occurrences. A content-level summary gives every sampled hash equal influence. An occurrence-level summary gives larger groups more influence and needs to account for shared content and repositories. Repository counts and language distributions describe repositories represented by the selected groups. Larger collections of distinct skills have more opportunities to appear in this sample. [Sample design and schema at the pinned revision](https://github.com/giuseppedestefanis/gitskills-sample/blob/fff3df93beeee51a5444450891751f143e38da3e/README.md#sample-vs-full-dataset)
 
+The exploratory [basic-metrics exporter](../src/gitskills_quality/basic_metrics.py) writes content-level size and copy-count measures for the pinned sample. It operationalizes candidates below for feasibility testing; it does not finalize metric definitions, cohorts, or population claims. See the [reproduction command and output definitions](DATA_PROVENANCE.md).
+
 The representative is a storage and enrichment choice. The collection preferred a canonical path, then used a deterministic tie-break. Share verified file text and features calculated from those bytes across matching hashes if needed. Keep location, age, history and folder composition attached to their measured repository and path. Retain missingness codes for structural noncollection and incomplete enrichment. [GitSkills preprint, Appendix A](https://arxiv.org/html/2608.10906v1#A1)
 
 ## Feasibility matrix

@@ -28,3 +28,8 @@
 - Local files remain uncommitted. No push was made.
 
 - 2026-11-24 follow-up: linked the verified project URL in README and PLAN. No issues were added, and no commit or push was made.
+
+## 2026-11-24 · Phase 1 basic metrics export
+
+- Added a command that exports one row per distinct content hash with verified document-size measures and observed occurrence and repository counts. The CSV excludes source text; a JSON sidecar records the sample revision, checksum, unit, and definitions. See [DATA_PROVENANCE.md](DATA_PROVENANCE.md).
+- Workspace diagnostics reported no code errors. The focused pytest suite and Ruff checks could not run because Python and uv were unavailable; the pinned database is also absent from this workspace, so the export was not generated.

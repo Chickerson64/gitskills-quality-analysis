@@ -23,6 +23,16 @@ uv sync --locked --python 3.13
 PYTHONPATH=src uv run --locked python -m gitskills_quality.sample
 PYTHONPATH=src uv run --locked python -m gitskills_quality.sample --validate-only
 PYTHONPATH=src uv run --locked python -m gitskills_quality.explore --output-dir outputs/phase1
+PYTHONPATH=src uv run --locked python -m gitskills_quality.basic_metrics --output-dir outputs/phase1
 ```
 
-Acquisition verifies exact sizes and SHA-256 hashes, extracts the single expected member into a temporary file, runs SQLite integrity validation, and publishes verified files. Existing mismatches produce an error. Move a mismatching file out of the acquisition directory before retrying. The profiler validates the DB and opens it read-only. Keep inputs in Git-ignored `data/` and generated files in Git-ignored `outputs/`. See the [data dictionary](DATA_DICTIONARY.md) and [exploratory results](EXPLORATION.md).
+Acquisition verifies exact sizes and SHA-256 hashes, extracts the single expected member into a temporary file, runs SQLite integrity validation, and publishes verified files. Existing mismatches produce an error. Move a mismatching file out of the acquisition directory before retrying. The profiler and basic-metrics exporter validate the DB and open it read-only. Keep inputs in Git-ignored `data/` and generated files in Git-ignored `outputs/`. See the [data dictionary](DATA_DICTIONARY.md) and [exploratory results](EXPLORATION.md).
+
+The basic-metrics command writes `skill_metrics.csv` and
+`skill_metrics_metadata.json`. The CSV has one row per distinct Git blob hash,
+with full-document byte and character lengths, physical and nonblank line
+counts, the upstream parsed body-character count, total observed occurrences,
+additional occurrences beyond one, and distinct repositories. `copy_count`
+includes the representative occurrence and does not imply which occurrence
+came first. The export contains no skill text. Its metadata records the pinned
+revision, database checksum, row count, and metric definitions.
