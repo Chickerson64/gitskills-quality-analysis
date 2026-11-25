@@ -19,3 +19,5 @@ Broad implementation work is tracked in GitHub Issues [#3–#9](https://github.c
 - Another teammate can reproduce sample acquisition and schema profiling from recorded commands and identifiers.
 - The team can see the observed coverage and gaps for each proposed measure or proxy.
 - Evidence on units, candidate cohorts, data access, and which outcomes can be piloted is recorded with its rationale. The team approves pilot methods in [DECISIONS.md](docs/DECISIONS.md).
+
+Issue 4 has delivered a [descriptive sample pilot](docs/TRADITIONAL_METRICS.md). Modeling and comparator rules remain pending team approval.

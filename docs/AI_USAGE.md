@@ -26,3 +26,11 @@ For future AI-assisted work, record the date, tool, purpose, affected files, che
 - **Skill creation and exercise.** The principal agent loaded the bundled skill-creator instructions and created [gitskills-sample-validation](../.agents/skills/gitskills-sample-validation/SKILL.md) in the repository discovery directory. The bundled quick validator passed using PyYAML in a temporary uv environment. A separate reviewer explicitly loaded the repository skill from its file, ran checksum and SQLite validation, generated outputs independently, and checked denominators and relationships. Automatic skill discovery was not tested in a new Codex session.
 - **Independent review.** A fourth subagent reviewed the acquisition, profiling, figures, method claims, and leakage risks read-only. It identified a clipped size title, a sibling query that included 75 zero-byte files, a direct NumPy import with only a transitive dependency, limited inline-code stripping, and an embedded NUL worth recording. The principal agent shortened the title, excluded zero-byte files, removed the direct dependency, documented the exact Markdown filter, and added the NUL count to JSON. The reviewer rechecked the fixes and reported no remaining material implementation findings.
 - **Human ownership.** Team approval of candidate methods and comparator access is pending. The branch has no Phase 1 commits. The team owns the academic report and merge decision.
+
+## Issue 4 traditional metrics
+
+Codex used the GitSkills sample validation skill to validate the pinned inputs
+and regenerate the audit. A separate read-only reviewer independently reconciled
+group, occurrence and history counts in SQLite and recommended explicit coverage
+denominators, a visible first ECDF jump and clearer leakage limits. The main
+agent applied those changes and ran focused checks and full regeneration.

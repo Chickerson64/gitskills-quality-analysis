@@ -28,3 +28,9 @@
 - Local files remain uncommitted. No push was made.
 
 - 2026-11-24 follow-up: linked the verified project URL in README and PLAN. No issues were added, and no commit or push was made.
+
+## Issue 4 traditional metrics
+
+Delivered the descriptive pilot and sample-scale pipeline on the Issue 4 branch.
+[Definitions and results](TRADITIONAL_METRICS.md) record the proposed Issue 3
+measurement alignment and remaining team decisions.
