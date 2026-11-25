@@ -1,0 +1,99 @@
+{
+  "blob_limit": null,
+  "blobs": 13000,
+  "cross_repository_groups": 2854,
+  "database_sha256": "683888c923a51952fb66f83f21351ed5bf1127ddddf380e517592ae27c367658",
+  "descriptive_statistics": {
+    "approx_path_age_days": {
+      "eligible": 2981,
+      "max": 454.9050614579513,
+      "median": 75.16539525541667,
+      "min": 0.01654108875,
+      "missing": 26805,
+      "total": 29786
+    },
+    "bytes": {
+      "eligible": 13000,
+      "max": 213562,
+      "median": 5181.5,
+      "min": 7,
+      "missing": 0,
+      "total": 13000
+    },
+    "collected_path_touches": {
+      "eligible": 3010,
+      "max": 70,
+      "median": 1.0,
+      "min": 1,
+      "missing": 26776,
+      "total": 29786
+    },
+    "frontmatter_valid": {
+      "eligible": 13000,
+      "max": 1,
+      "median": 1.0,
+      "min": 0,
+      "missing": 0,
+      "total": 13000
+    },
+    "nonblank_lines": {
+      "eligible": 13000,
+      "max": 4289,
+      "median": 88.0,
+      "min": 1,
+      "missing": 0,
+      "total": 13000
+    },
+    "occurrence_count": {
+      "eligible": 13000,
+      "max": 188,
+      "median": 1.0,
+      "min": 1,
+      "missing": 0,
+      "total": 13000
+    },
+    "path_touches_endpoints_by_discovery": {
+      "eligible": 2860,
+      "max": 39,
+      "median": 1.0,
+      "min": 1,
+      "missing": 26926,
+      "total": 29786
+    },
+    "physical_lines": {
+      "eligible": 13000,
+      "max": 5766,
+      "median": 117.0,
+      "min": 1,
+      "missing": 0,
+      "total": 13000
+    },
+    "repository_count": {
+      "eligible": 13000,
+      "max": 132,
+      "median": 1.0,
+      "min": 1,
+      "missing": 0,
+      "total": 13000
+    }
+  },
+  "duplicate_groups": 3378,
+  "duplicated_occurrences": 20164,
+  "exact_duplicate_occurrence_share": 0.6769623312965822,
+  "history_status": {
+    "endpoints_by_discovery": 2860,
+    "first_after_discovery": 29,
+    "last_after_discovery": 121,
+    "not_collected": 26776
+  },
+  "occurrences": 29786,
+  "representative_history_coverage": {
+    "eligible": 3010,
+    "max": 70,
+    "median": 1.0,
+    "min": 1,
+    "missing": 9990,
+    "total": 13000
+  },
+  "revision": "fff3df93beeee51a5444450891751f143e38da3e"
+}
