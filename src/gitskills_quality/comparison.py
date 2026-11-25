@@ -247,7 +247,9 @@ def inventory(entries, expanded=False):
                 in {"vendor", "node_modules", "dist", "build", "generated", ".venv"}
                 for part in path.parts[:-1]
             )
-            and not any(root != Path(".") and root in path.parents for root in roots)
+            and not any(
+                parent != Path(".") and parent in roots for parent in path.parents
+            )
             and not path.name.endswith((".min.js", ".d.ts"))
         ):
             yield entry

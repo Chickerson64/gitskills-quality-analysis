@@ -131,3 +131,27 @@ The status command uses local files only. Its quota value is from the last
 saved session. To stop safely, create the STOP marker and wait for idle.
 To resume on the same Mac, remove the marker and repeat the startup command.
 For another migration, repeat the stop, copy, verify, then start sequence.
+
+## Remote transfer through existing Drive
+
+For a remote cutover, generate an age identity on the destination and give
+the source only the public recipient. Keep the private identity local on the
+destination. Once the source is idle, use the same allowlist as the external
+volume transfer and stream the tar directly into age:
+
+```sh
+set -o pipefail
+umask 077
+archive="/private/tmp/CS440-issue3-$(date -u +%Y%m%dT%H%M%SZ).tar.gz.age"
+COPYFILE_DISABLE=1 tar --exclude='run.lock' --exclude='STOP' --exclude='*.tmp' \
+  -czf - data/agent_skills_sample.db data/agent_skills_sample.zip \
+  data/issue3-full data/issue3-cache data/issue3-expanded-cache outputs/issue3-full |
+  age -r "$CS440_AGE_RECIPIENT" -o "$archive"
+shasum -a 256 "$archive"
+```
+
+Upload only the encrypted archive into the verified existing Courtside
+folder and compare the remote checksum and size with the source. On the
+destination, verify the encrypted checksum, decrypt to a local staging
+directory, and verify the dataset and manifest before moving the state into
+the checkout. Only the destination starts the runner after cutover.

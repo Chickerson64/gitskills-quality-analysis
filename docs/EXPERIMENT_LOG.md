@@ -77,3 +77,17 @@ continuation after a request budget, authentication stop and the operator
 stop marker. The [migration runbook](ISSUE3_MAC_MIGRATION.md) records the
 transfer and restart sequence. The live Codex run remained active during
 preparation.
+
+## Remote Mac cutover preparation
+
+The source runner had recorded 303 terminal outcomes and was stalled while
+checking skill-folder ancestry in a large cached tree. The worker stack
+showed repeated path membership comparisons. Changed the exclusion check to
+look up each candidate's ancestors in the existing set. Restarted with the
+same frozen manifest and checkpoints. The unattended runner advanced past
+the stalled checkpoint.
+
+The existing Courtside Drive folder was located via the authenticated
+connector. Cutover is pending a destination-controlled public encryption
+recipient. Keep acquisition on the source until the encrypted transfer can
+be completed. No archive or key material belongs in Git.
