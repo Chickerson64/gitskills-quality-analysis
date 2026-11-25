@@ -31,3 +31,8 @@ For future AI-assisted work, record the date, tool, purpose, affected files, che
 
 - **Copilot SDK implementation.** Added a content-level export for verified size and exact-copy counts, plus focused synthetic tests and reproduction documentation. The CSV excludes raw skill text and its metadata records the pinned input revision and checksum.
 - **Verification limits.** Workspace diagnostics reported no code errors. Pytest and Ruff could not be run because Python, uv, and the sample database were unavailable in this environment. No sample metrics were generated.
+
+## 2026-11-24 · Phase 1 Jev pilot setup
+
+- **Copilot SDK research and implementation.** Consulted OpenRouter's official Decisions API and data-collection documentation, then added a provisional three-metric Jev scoring pipeline, explicit send opt-in, resumable score output, focused synthetic tests, and reproduction notes. The project user approved using all hashes in the pinned public-skill sample as the pilot selection frame, removing the per-hash allowlist. No skill content or API credentials were sent by the assistant; the script was not run against OpenRouter.
+- **Research status.** The 0–4 rubric anchors and normalized 0–1 scores are exploratory candidates for team review. Human-label validation, language coverage, provider data handling, and actual API run results remain outstanding.

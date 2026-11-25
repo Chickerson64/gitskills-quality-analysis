@@ -33,3 +33,8 @@
 
 - Added a command that exports one row per distinct content hash with verified document-size measures and observed occurrence and repository counts. The CSV excludes source text; a JSON sidecar records the sample revision, checksum, unit, and definitions. See [DATA_PROVENANCE.md](DATA_PROVENANCE.md).
 - Workspace diagnostics reported no code errors. The focused pytest suite and Ruff checks could not run because Python and uv were unavailable; the pinned database is also absent from this workspace, so the export was not generated.
+
+## 2026-11-24 · Phase 1 Jev pilot setup
+
+- Added a provisional OpenRouter Decisions API pipeline that selects up to 25 distinct hashes from the pinned sample by default, asks Jev for activation clarity, instruction actionability, and prose readability scores, and writes score-only CSV output with run metadata. A `--send` flag is required for external requests; the API key is read from the environment, and interrupted runs can resume. Rubric definitions and run instructions are in [DATA_PROVENANCE.md](DATA_PROVENANCE.md) and [METRIC_FEASIBILITY.md](METRIC_FEASIBILITY.md).
+- The project user approved using the full pinned public-skill sample as the pilot selection frame, so the per-hash allowlist was removed. The default 25-hash sample and explicit `--send` requirement remain; full-sample submission requires `--all --send`. No live API request was made. Added synthetic tests for full-sample selection, request schema, score normalization, response parsing, and resumable output. Workspace diagnostics found no code errors; automated test execution was unavailable in this session.

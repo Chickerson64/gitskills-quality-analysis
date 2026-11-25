@@ -2,7 +2,6 @@
 
 import argparse
 import csv
-import hashlib
 import json
 import re
 import sqlite3
@@ -13,6 +12,7 @@ from gitskills_quality.sample import (
     DATABASE,
     DATABASE_SHA256,
     REVISION,
+    git_blob_sha,
     open_database,
     validate_database,
 )
@@ -60,10 +60,7 @@ def compute_skill_metrics(db):
         content = row["content"]
         if content is None:
             raise ValueError(f"{file_sha}: representative is missing content")
-        observed_sha = hashlib.sha1(
-            f"blob {len(content)}\0".encode("ascii") + content
-        ).hexdigest()
-        if observed_sha != file_sha:
+        if git_blob_sha(content) != file_sha:
             raise ValueError(f"{file_sha}: representative content does not match hash")
         try:
             text = content.decode("utf-8")

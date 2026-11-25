@@ -36,3 +36,53 @@ additional occurrences beyond one, and distinct repositories. `copy_count`
 includes the representative occurrence and does not imply which occurrence
 came first. The export contains no skill text. Its metadata records the pinned
 revision, database checksum, row count, and metric definitions.
+
+## Provisional Jev scoring pilot
+
+The [Jev metrics command](../src/gitskills_quality/jev_metrics.py) selects
+distinct skill hashes from the full pinned public-skill sample and submits one
+representative text at a time to the OpenRouter Decisions API when explicitly
+requested. The project approved this sample as the pilot selection frame; no
+per-hash allowlist is used. The three candidate dimensions and five ordered
+anchors are documented in the [metric feasibility record](METRIC_FEASIBILITY.md).
+The returned score is a probability-weighted position from 0 to 4; the CSV's
+`*_score_0_1` values divide that position by four. These are exploratory model
+rubric scores, not calibrated probabilities of skill quality or validated
+readability measures. The output also preserves each score's raw position,
+confidence, probability distribution, served model version, provider, request
+ID, and usage where returned.
+
+The default selection is up to 25 distinct hashes chosen deterministically with
+seed 17. This is a local preflight only: no skill text leaves the machine unless
+`--send` is supplied. `--all --send` submits all hashes in the pinned sample;
+review the 25-skill pilot before doing so. The `--send` option is intentionally
+explicit. API submission sends skill text to OpenRouter and its serving
+provider, so review their data-handling terms and do not submit private or
+confidential material. Enter the API key into the Bash environment, never
+source code. This prompt does not echo the key:
+
+```sh
+read -rsp "OpenRouter API key: " OPENROUTER_API_KEY
+printf '\n'
+export OPENROUTER_API_KEY
+PYTHONPATH=src uv run --locked python -m gitskills_quality.jev_metrics
+PYTHONPATH=src uv run --locked python -m gitskills_quality.jev_metrics --send
+```
+
+Outputs are `jev_metrics.csv` and `jev_metrics_metadata.json` under
+`outputs/phase1/jev-pilot/`. The CSV contains scores and hashes, not skill text.
+It also records the existing heuristic document-language estimate so pilot
+scores can be inspected by language; this label is not a validated eligibility
+decision.
+Successful rows are flushed as they complete; use `--resume --send` after an
+interruption with the same database and selection options. The API key is
+required only for `--send`. See OpenRouter's [Decisions API](https://openrouter.ai/docs/api/api-reference/alphadecisions/submit-a-decisions-request.md)
+and [data collection policy](https://openrouter.ai/docs/guides/privacy/data-collection.md);
+provider handling and retention should be reviewed before sending the pilot.
+
+After reviewing the 25-skill pilot, submitting the full pinned sample requires
+the explicit `--all --send` flags and a separate output directory:
+
+```sh
+PYTHONPATH=src uv run --locked python -m gitskills_quality.jev_metrics --all --send --output-dir outputs/phase1/jev-full
+```

@@ -8,7 +8,7 @@ from zipfile import ZipFile
 
 import pytest
 
-from gitskills_quality import sample
+from gitskills_quality import jev_metrics, sample
 from gitskills_quality.basic_metrics import (
     CSV_FIELDS,
     compute_skill_metrics,
@@ -179,6 +179,147 @@ def test_basic_metrics_reject_content_that_does_not_match_its_hash(database):
     with closing(sample.open_database(database)) as db:
         with pytest.raises(ValueError, match="does not match hash"):
             compute_skill_metrics(db)
+
+
+def test_jev_selects_deterministic_sample_from_full_hash_set(database):
+    with closing(sample.open_database(database)) as db:
+        representatives = {
+            row["file_sha"]: row["content"]
+            for row in db.execute(
+                "SELECT file_sha, content FROM artifacts WHERE dedup_primary = 1"
+            )
+        }
+        all_skills = jev_metrics.select_skills(db, limit=None, seed=17)
+        first_sample = jev_metrics.select_skills(db, limit=1, seed=17)
+        repeated_sample = jev_metrics.select_skills(db, limit=1, seed=17)
+
+    assert [skill["file_sha"] for skill in all_skills] == sorted(representatives)
+    assert all(
+        skill["text"] == representatives[skill["file_sha"]]
+        for skill in all_skills
+    )
+    assert first_sample == repeated_sample
+    assert len(first_sample) == 1
+    assert first_sample[0]["file_sha"] in representatives
+    assert first_sample[0]["inferred_language"] == "unknown_short"
+
+
+def test_jev_payload_and_response_use_normalized_rubric_scores():
+    payload = jev_metrics.request_payload("skill text")
+    assert payload["model"] == jev_metrics.MODEL
+    assert payload["state"] == {"skill_document": "skill text"}
+    assert set(payload["questions"]) == set(jev_metrics.RUBRICS)
+    assert all(
+        question["type"] == "score" for question in payload["questions"].values()
+    )
+
+    answers = {
+        name: {
+            "type": "score",
+            "score": 2,
+            "confidence": 0.8,
+            "probabilities": {"0": 0, "1": 0, "2": 1, "3": 0, "4": 0},
+        }
+        for name in jev_metrics.RUBRICS
+    }
+    result = jev_metrics.parse_result(
+        "a" * 40,
+        "en",
+        {
+            "id": "request-1",
+            "model": "typesafe/jev-1.13-20260917",
+            "provider": "TypeSafe",
+            "answers": answers,
+            "usage": {"input_tokens": 50, "output_tokens": 20, "cost": 0.001},
+        },
+    )
+
+    assert result["activation_clarity_score_0_1"] == 0.5
+    assert result["activation_clarity_position_0_4"] == 2
+    assert result["activation_clarity_confidence"] == 0.8
+    assert result["provider"] == "TypeSafe"
+
+
+def test_jev_request_uses_openrouter_and_parses_typed_reply(monkeypatch):
+    answers = {
+        name: {
+            "type": "score",
+            "score": 2,
+            "confidence": 0.8,
+            "probabilities": {"0": 0, "1": 0, "2": 1, "3": 0, "4": 0},
+        }
+        for name in jev_metrics.RUBRICS
+    }
+    reply = {
+        "id": "request-2",
+        "model": "typesafe/jev-1.13-20260917",
+        "provider": "TypeSafe",
+        "answers": answers,
+    }
+    requests = []
+
+    def fake_urlopen(request, timeout):
+        requests.append((request, timeout))
+        return io.BytesIO(json.dumps(reply).encode("utf-8"))
+
+    monkeypatch.setattr(jev_metrics, "urlopen", fake_urlopen)
+    result = jev_metrics.call_jev("skill text", "test-key")
+
+    request, timeout = requests[0]
+    assert request.full_url == jev_metrics.API_URL
+    assert request.get_header("Authorization") == "Bearer test-key"
+    assert timeout == jev_metrics.REQUEST_TIMEOUT
+    assert json.loads(request.data)["state"] == {"skill_document": "skill text"}
+    assert result["provider"] == "TypeSafe"
+
+
+def test_jev_run_persists_results_without_saving_skill_text(tmp_path, monkeypatch):
+    answers = {
+        name: {
+            "type": "score",
+            "score": 2,
+            "confidence": 0.8,
+            "probabilities": {"0": 0, "1": 0, "2": 1, "3": 0, "4": 0},
+        }
+        for name in jev_metrics.RUBRICS
+    }
+    response = {
+        "id": "request-3",
+        "model": "typesafe/jev-1.13-20260917",
+        "provider": "TypeSafe",
+        "answers": answers,
+    }
+    calls = []
+
+    def fake_call(text, api_key):
+        calls.append(text)
+        return response
+
+    monkeypatch.setattr(jev_metrics, "call_jev", fake_call)
+    output_dir = tmp_path / "jev"
+    skills = [
+        {
+            "file_sha": "b" * 40,
+            "inferred_language": "en",
+            "text": "not for output",
+        }
+    ]
+    configuration = {"selected_count": 1, "rubric_version": jev_metrics.RUBRIC_VERSION}
+
+    csv_path, metadata_path = jev_metrics.run_batch(
+        output_dir, skills, configuration, "test-key"
+    )
+    csv_text = csv_path.read_text(encoding="utf-8")
+    metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+    assert "not for output" not in csv_text
+    assert metadata["status"] == "complete"
+    assert metadata["completed_count"] == 1
+    assert calls == ["not for output"]
+
+    jev_metrics.run_batch(
+        output_dir, skills, configuration, "test-key", resume=True
+    )
+    assert calls == ["not for output"]
 
 
 def test_acquire_validates_download_and_rejects_corruption(
