@@ -34,3 +34,22 @@
 Delivered the descriptive pilot and sample-scale pipeline on the Issue 4 branch.
 [Definitions and results](TRADITIONAL_METRICS.md) record the proposed Issue 3
 measurement alignment and remaining team decisions.
+
+## Issue 3 source comparison
+
+Ran the authorized 18-repository pilot. The cohort record documents 15
+verified skill blobs and 12 paired repositories. Expansion and adoption of
+the research design remain team decisions. [Pilot record](SOURCE_CODE_COHORT.md#issue-3-acquisition-pilot)
+
+## Issue 3 eligibility review
+
+Completed the [offline frame audit](COHORT_ELIGIBILITY_AUDIT.md). The broader cohort remains a team decision.
+
+The reviewed nine-language pilot is complete. Full-frame acquisition planning remains open. [Expanded results](SOURCE_CODE_COHORT.md#expanded-results-and-acquisition-budget)
+
+Full Issue 3 acquisition started from the frozen nine-language manifest.
+See the [acquisition record](SOURCE_CODE_COHORT.md#full-nine-language-acquisition)
+for milestone outputs, interpretation and the Codex resume procedure.
+
+The team finalized the 3,743-repository scope. The [Mac migration runbook](ISSUE3_MAC_MIGRATION.md)
+is ready for cutover after the implementation is published.

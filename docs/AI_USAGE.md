@@ -34,3 +34,32 @@ and regenerate the audit. A separate read-only reviewer independently reconciled
 group, occurrence and history counts in SQLite and recommended explicit coverage
 denominators, a visible first ECDF jump and clearer leakage limits. The main
 agent applied those changes and ran focused checks and full regeneration.
+
+## Issue 3 source comparison
+
+Codex implemented the bounded pipeline and verified it with mocked repository
+responses. A separate read-only reviewer reproduced the Phase 1 candidate
+frame counts and flagged paired denominators, root licensing evidence, and
+inventory labels. Codex addressed those findings and replayed the live pilot
+from cache with two uncached failures retried.
+
+## Issue 3 eligibility audit
+
+Codex implemented the offline counterfactual audit, rendered the waterfall, and independently checked the current-frame totals with SQLite.
+
+## Issue 3 expanded pilot
+
+Codex implemented and tested the separate expanded mode. A read-only reviewer checked original selection parity and expanded eligibility and classified 12 sampled nonstandard paths. The review identified the empty Java invalid-front-matter stratum, addressed with a labeled deterministic fallback.
+
+## Issue 3 full acquisition
+
+Codex implemented manifest freezing, persistent batch and outcome records,
+and repository-level paired estimates. A separate read-only reviewer reconciled
+the live manifest against the pinned database and independently exercised
+interruption and resume with synthetic results. The review identified
+authentication failures and ordinary 403s as distinct from quota failures.
+Codex updated their handling and added regression coverage for checkpoint
+reuse, deferred retries and effect denominators.
+
+Codex added unattended quota handling, safe stop and read-only monitoring,
+verified the lifecycle with mocked tests, and prepared the second-Mac runbook.

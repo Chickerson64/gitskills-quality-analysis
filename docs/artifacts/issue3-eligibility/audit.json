@@ -1,0 +1,1274 @@
+{
+  "database_sha256": "683888c923a51952fb66f83f21351ed5bf1127ddddf380e517592ae27c367658",
+  "total": 11841,
+  "filters": [
+    {
+      "filter": "metadata",
+      "independent": 11841,
+      "percent": 100.0,
+      "cumulative": 11841,
+      "solely_excluded": 0,
+      "recovered": 0
+    },
+    {
+      "filter": "nonfork",
+      "independent": 11804,
+      "percent": 99.68752639135208,
+      "cumulative": 11804,
+      "solely_excluded": 0,
+      "recovered": 0
+    },
+    {
+      "filter": "license",
+      "independent": 4492,
+      "percent": 37.93598513639051,
+      "cumulative": 4492,
+      "solely_excluded": 3532,
+      "recovered": 3532
+    },
+    {
+      "filter": "language",
+      "independent": 7754,
+      "percent": 65.48433409340427,
+      "cumulative": 2946,
+      "solely_excluded": 1177,
+      "recovered": 1177
+    },
+    {
+      "filter": "exact_filename",
+      "independent": 11726,
+      "percent": 99.0287982433916,
+      "cumulative": 2917,
+      "solely_excluded": 12,
+      "recovered": 12
+    },
+    {
+      "filter": "standard_location",
+      "independent": 9367,
+      "percent": 79.10649438392028,
+      "cumulative": 2242,
+      "solely_excluded": 633,
+      "recovered": 633
+    },
+    {
+      "filter": "representative_join",
+      "independent": 11841,
+      "percent": 100.0,
+      "cumulative": 2242,
+      "solely_excluded": 0,
+      "recovered": 0
+    },
+    {
+      "filter": "valid_frontmatter",
+      "independent": 10975,
+      "percent": 92.68642851110548,
+      "cumulative": 2108,
+      "solely_excluded": 134,
+      "recovered": 134
+    },
+    {
+      "filter": "content_size",
+      "independent": 11839,
+      "percent": 99.98310953466768,
+      "cumulative": 2108,
+      "solely_excluded": 0,
+      "recovered": 0
+    }
+  ],
+  "cohorts": [
+    {
+      "cohort": "current",
+      "repositories": 2108,
+      "unique_skills": 2483,
+      "occurrences": 4041
+    },
+    {
+      "cohort": "no_frontmatter",
+      "repositories": 2242,
+      "unique_skills": 2675,
+      "occurrences": 4290
+    },
+    {
+      "cohort": "any_location",
+      "repositories": 2741,
+      "unique_skills": 3551,
+      "occurrences": 5865
+    },
+    {
+      "cohort": "neither",
+      "repositories": 2917,
+      "unique_skills": 3864,
+      "occurrences": 6281
+    },
+    {
+      "cohort": "expanded_languages",
+      "repositories": 2758,
+      "unique_skills": 3103,
+      "occurrences": 4818
+    },
+    {
+      "cohort": "expanded_combined",
+      "repositories": 3743,
+      "unique_skills": 4653,
+      "occurrences": 7302
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "repositories": 3117,
+      "unique_skills": 3423,
+      "occurrences": 5348
+    },
+    {
+      "cohort": "broader_combined",
+      "repositories": 4189,
+      "unique_skills": 5291,
+      "occurrences": 8586
+    }
+  ],
+  "languages": [
+    {
+      "cohort": "current",
+      "language": "Python",
+      "repositories": 966,
+      "unique_skills": 1496,
+      "occurrences": 2394
+    },
+    {
+      "cohort": "current",
+      "language": "TypeScript",
+      "repositories": 775,
+      "unique_skills": 748,
+      "occurrences": 1102
+    },
+    {
+      "cohort": "current",
+      "language": "JavaScript",
+      "repositories": 367,
+      "unique_skills": 403,
+      "occurrences": 545
+    },
+    {
+      "cohort": "no_frontmatter",
+      "language": "Python",
+      "repositories": 1038,
+      "unique_skills": 1601,
+      "occurrences": 2539
+    },
+    {
+      "cohort": "no_frontmatter",
+      "language": "TypeScript",
+      "repositories": 816,
+      "unique_skills": 795,
+      "occurrences": 1154
+    },
+    {
+      "cohort": "no_frontmatter",
+      "language": "JavaScript",
+      "repositories": 388,
+      "unique_skills": 449,
+      "occurrences": 597
+    },
+    {
+      "cohort": "any_location",
+      "language": "Python",
+      "repositories": 1372,
+      "unique_skills": 2352,
+      "occurrences": 3843
+    },
+    {
+      "cohort": "any_location",
+      "language": "TypeScript",
+      "repositories": 922,
+      "unique_skills": 893,
+      "occurrences": 1313
+    },
+    {
+      "cohort": "any_location",
+      "language": "JavaScript",
+      "repositories": 447,
+      "unique_skills": 542,
+      "occurrences": 709
+    },
+    {
+      "cohort": "neither",
+      "language": "Python",
+      "repositories": 1463,
+      "unique_skills": 2544,
+      "occurrences": 4110
+    },
+    {
+      "cohort": "neither",
+      "language": "TypeScript",
+      "repositories": 978,
+      "unique_skills": 961,
+      "occurrences": 1395
+    },
+    {
+      "cohort": "neither",
+      "language": "JavaScript",
+      "repositories": 476,
+      "unique_skills": 603,
+      "occurrences": 776
+    },
+    {
+      "cohort": "expanded_languages",
+      "language": "Python",
+      "repositories": 966,
+      "unique_skills": 1496,
+      "occurrences": 2394
+    },
+    {
+      "cohort": "expanded_languages",
+      "language": "TypeScript",
+      "repositories": 775,
+      "unique_skills": 748,
+      "occurrences": 1102
+    },
+    {
+      "cohort": "expanded_languages",
+      "language": "JavaScript",
+      "repositories": 367,
+      "unique_skills": 403,
+      "occurrences": 545
+    },
+    {
+      "cohort": "expanded_languages",
+      "language": "Shell",
+      "repositories": 279,
+      "unique_skills": 320,
+      "occurrences": 339
+    },
+    {
+      "cohort": "expanded_languages",
+      "language": "Rust",
+      "repositories": 127,
+      "unique_skills": 136,
+      "occurrences": 155
+    },
+    {
+      "cohort": "expanded_languages",
+      "language": "Go",
+      "repositories": 116,
+      "unique_skills": 115,
+      "occurrences": 131
+    },
+    {
+      "cohort": "expanded_languages",
+      "language": "C#",
+      "repositories": 79,
+      "unique_skills": 75,
+      "occurrences": 102
+    },
+    {
+      "cohort": "expanded_languages",
+      "language": "C++",
+      "repositories": 26,
+      "unique_skills": 21,
+      "occurrences": 26
+    },
+    {
+      "cohort": "expanded_languages",
+      "language": "Java",
+      "repositories": 23,
+      "unique_skills": 23,
+      "occurrences": 24
+    },
+    {
+      "cohort": "expanded_combined",
+      "language": "Python",
+      "repositories": 1463,
+      "unique_skills": 2544,
+      "occurrences": 4110
+    },
+    {
+      "cohort": "expanded_combined",
+      "language": "TypeScript",
+      "repositories": 978,
+      "unique_skills": 961,
+      "occurrences": 1395
+    },
+    {
+      "cohort": "expanded_combined",
+      "language": "JavaScript",
+      "repositories": 476,
+      "unique_skills": 603,
+      "occurrences": 776
+    },
+    {
+      "cohort": "expanded_combined",
+      "language": "Shell",
+      "repositories": 366,
+      "unique_skills": 420,
+      "occurrences": 443
+    },
+    {
+      "cohort": "expanded_combined",
+      "language": "Rust",
+      "repositories": 168,
+      "unique_skills": 182,
+      "occurrences": 218
+    },
+    {
+      "cohort": "expanded_combined",
+      "language": "Go",
+      "repositories": 147,
+      "unique_skills": 157,
+      "occurrences": 181
+    },
+    {
+      "cohort": "expanded_combined",
+      "language": "C#",
+      "repositories": 88,
+      "unique_skills": 86,
+      "occurrences": 118
+    },
+    {
+      "cohort": "expanded_combined",
+      "language": "C++",
+      "repositories": 32,
+      "unique_skills": 28,
+      "occurrences": 33
+    },
+    {
+      "cohort": "expanded_combined",
+      "language": "Java",
+      "repositories": 25,
+      "unique_skills": 27,
+      "occurrences": 28
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "Python",
+      "repositories": 966,
+      "unique_skills": 1496,
+      "occurrences": 2394
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "TypeScript",
+      "repositories": 775,
+      "unique_skills": 748,
+      "occurrences": 1102
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "JavaScript",
+      "repositories": 367,
+      "unique_skills": 403,
+      "occurrences": 545
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "Shell",
+      "repositories": 279,
+      "unique_skills": 320,
+      "occurrences": 339
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "Rust",
+      "repositories": 127,
+      "unique_skills": 136,
+      "occurrences": 155
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "Go",
+      "repositories": 116,
+      "unique_skills": 115,
+      "occurrences": 131
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "HTML",
+      "repositories": 100,
+      "unique_skills": 139,
+      "occurrences": 176
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "C#",
+      "repositories": 79,
+      "unique_skills": 75,
+      "occurrences": 102
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "PowerShell",
+      "repositories": 28,
+      "unique_skills": 33,
+      "occurrences": 41
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "C++",
+      "repositories": 26,
+      "unique_skills": 21,
+      "occurrences": 26
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "Dart",
+      "repositories": 24,
+      "unique_skills": 20,
+      "occurrences": 27
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "Java",
+      "repositories": 23,
+      "unique_skills": 23,
+      "occurrences": 24
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "PHP",
+      "repositories": 19,
+      "unique_skills": 18,
+      "occurrences": 24
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "Jupyter Notebook",
+      "repositories": 18,
+      "unique_skills": 16,
+      "occurrences": 20
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "Lua",
+      "repositories": 16,
+      "unique_skills": 17,
+      "occurrences": 17
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "Kotlin",
+      "repositories": 14,
+      "unique_skills": 8,
+      "occurrences": 14
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "Swift",
+      "repositories": 14,
+      "unique_skills": 13,
+      "occurrences": 17
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "Astro",
+      "repositories": 13,
+      "unique_skills": 15,
+      "occurrences": 17
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "MDX",
+      "repositories": 12,
+      "unique_skills": 14,
+      "occurrences": 17
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "C",
+      "repositories": 11,
+      "unique_skills": 11,
+      "occurrences": 12
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "CSS",
+      "repositories": 10,
+      "unique_skills": 12,
+      "occurrences": 14
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "TeX",
+      "repositories": 8,
+      "unique_skills": 10,
+      "occurrences": 13
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "Elixir",
+      "repositories": 6,
+      "unique_skills": 5,
+      "occurrences": 6
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "Vue",
+      "repositories": 6,
+      "unique_skills": 7,
+      "occurrences": 7
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "Ruby",
+      "repositories": 6,
+      "unique_skills": 6,
+      "occurrences": 6
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "Go Template",
+      "repositories": 4,
+      "unique_skills": 4,
+      "occurrences": 4
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "Markdown",
+      "repositories": 4,
+      "unique_skills": 3,
+      "occurrences": 6
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "Mermaid",
+      "repositories": 3,
+      "unique_skills": 3,
+      "occurrences": 3
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "Dockerfile",
+      "repositories": 3,
+      "unique_skills": 3,
+      "occurrences": 3
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "Mojo",
+      "repositories": 3,
+      "unique_skills": 1,
+      "occurrences": 5
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "Svelte",
+      "repositories": 2,
+      "unique_skills": 2,
+      "occurrences": 2
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "PLpgSQL",
+      "repositories": 2,
+      "unique_skills": 2,
+      "occurrences": 2
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "Makefile",
+      "repositories": 2,
+      "unique_skills": 2,
+      "occurrences": 2
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "Nix",
+      "repositories": 2,
+      "unique_skills": 3,
+      "occurrences": 3
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "1C Enterprise",
+      "repositories": 1,
+      "unique_skills": 2,
+      "occurrences": 2
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "Objective-J",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "F#",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 2
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "Lean",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "Rich Text Format",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "Gherkin",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "JetBrains MPS",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 3
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "FreeMarker",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "Common Lisp",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "Fennel",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "GDScript",
+      "repositories": 1,
+      "unique_skills": 3,
+      "occurrences": 3
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "Visual Basic 6.0",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "Stata",
+      "repositories": 1,
+      "unique_skills": 29,
+      "occurrences": 29
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "OCaml",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "AutoHotkey",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "Perl",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "Scala",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "Objective-C",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "Hack",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "Groovy",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "Emacs Lisp",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "R",
+      "repositories": 1,
+      "unique_skills": 10,
+      "occurrences": 10
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "HCL",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "Zig",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "Apex",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "MLIR",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "Julia",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "Awk",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "all_recorded_languages",
+      "language": "Typst",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "Python",
+      "repositories": 1463,
+      "unique_skills": 2544,
+      "occurrences": 4110
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "TypeScript",
+      "repositories": 978,
+      "unique_skills": 961,
+      "occurrences": 1395
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "JavaScript",
+      "repositories": 476,
+      "unique_skills": 603,
+      "occurrences": 776
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "Shell",
+      "repositories": 366,
+      "unique_skills": 420,
+      "occurrences": 443
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "Rust",
+      "repositories": 168,
+      "unique_skills": 182,
+      "occurrences": 218
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "Go",
+      "repositories": 147,
+      "unique_skills": 157,
+      "occurrences": 181
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "HTML",
+      "repositories": 139,
+      "unique_skills": 474,
+      "occurrences": 846
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "C#",
+      "repositories": 88,
+      "unique_skills": 86,
+      "occurrences": 118
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "PowerShell",
+      "repositories": 40,
+      "unique_skills": 49,
+      "occurrences": 57
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "C++",
+      "repositories": 32,
+      "unique_skills": 28,
+      "occurrences": 33
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "Java",
+      "repositories": 25,
+      "unique_skills": 27,
+      "occurrences": 28
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "Dart",
+      "repositories": 25,
+      "unique_skills": 21,
+      "occurrences": 28
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "Jupyter Notebook",
+      "repositories": 23,
+      "unique_skills": 29,
+      "occurrences": 33
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "PHP",
+      "repositories": 21,
+      "unique_skills": 22,
+      "occurrences": 28
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "Lua",
+      "repositories": 19,
+      "unique_skills": 19,
+      "occurrences": 20
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "Swift",
+      "repositories": 18,
+      "unique_skills": 17,
+      "occurrences": 21
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "Kotlin",
+      "repositories": 16,
+      "unique_skills": 12,
+      "occurrences": 18
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "MDX",
+      "repositories": 16,
+      "unique_skills": 24,
+      "occurrences": 27
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "Astro",
+      "repositories": 13,
+      "unique_skills": 15,
+      "occurrences": 17
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "TeX",
+      "repositories": 13,
+      "unique_skills": 21,
+      "occurrences": 25
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "C",
+      "repositories": 11,
+      "unique_skills": 11,
+      "occurrences": 12
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "CSS",
+      "repositories": 10,
+      "unique_skills": 12,
+      "occurrences": 14
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "Elixir",
+      "repositories": 7,
+      "unique_skills": 6,
+      "occurrences": 7
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "Ruby",
+      "repositories": 7,
+      "unique_skills": 9,
+      "occurrences": 9
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "Vue",
+      "repositories": 6,
+      "unique_skills": 7,
+      "occurrences": 7
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "Markdown",
+      "repositories": 5,
+      "unique_skills": 4,
+      "occurrences": 7
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "Go Template",
+      "repositories": 4,
+      "unique_skills": 4,
+      "occurrences": 4
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "Mermaid",
+      "repositories": 3,
+      "unique_skills": 3,
+      "occurrences": 3
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "Dockerfile",
+      "repositories": 3,
+      "unique_skills": 3,
+      "occurrences": 3
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "Mojo",
+      "repositories": 3,
+      "unique_skills": 1,
+      "occurrences": 5
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "Svelte",
+      "repositories": 2,
+      "unique_skills": 2,
+      "occurrences": 2
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "Lean",
+      "repositories": 2,
+      "unique_skills": 2,
+      "occurrences": 2
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "PLpgSQL",
+      "repositories": 2,
+      "unique_skills": 2,
+      "occurrences": 2
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "Makefile",
+      "repositories": 2,
+      "unique_skills": 2,
+      "occurrences": 2
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "Nix",
+      "repositories": 2,
+      "unique_skills": 3,
+      "occurrences": 3
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "HCL",
+      "repositories": 2,
+      "unique_skills": 2,
+      "occurrences": 2
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "1C Enterprise",
+      "repositories": 1,
+      "unique_skills": 2,
+      "occurrences": 2
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "Objective-J",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "F#",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 2
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "Rich Text Format",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "Gherkin",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "JetBrains MPS",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 3
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "FreeMarker",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "Common Lisp",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "Fennel",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "GDScript",
+      "repositories": 1,
+      "unique_skills": 3,
+      "occurrences": 3
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "Visual Basic 6.0",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "Stata",
+      "repositories": 1,
+      "unique_skills": 31,
+      "occurrences": 31
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "OCaml",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "AutoHotkey",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "SCSS",
+      "repositories": 1,
+      "unique_skills": 2,
+      "occurrences": 4
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "Perl",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "Scala",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "Objective-C",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "TSQL",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "Hack",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "Groovy",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "jq",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "Emacs Lisp",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "Haskell",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "R",
+      "repositories": 1,
+      "unique_skills": 10,
+      "occurrences": 10
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "Objective-C++",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "Zig",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "Apex",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "MLIR",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "Julia",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "Awk",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    },
+    {
+      "cohort": "broader_combined",
+      "language": "Typst",
+      "repositories": 1,
+      "unique_skills": 1,
+      "occurrences": 1
+    }
+  ],
+  "licenses": [
+    {
+      "status": "allowed",
+      "all_repositories": 4492,
+      "passes_other_filters": 2108
+    },
+    {
+      "status": "missing",
+      "all_repositories": 6331,
+      "passes_other_filters": 3029
+    },
+    {
+      "status": "ineligible",
+      "all_repositories": 1018,
+      "passes_other_filters": 503
+    }
+  ]
+}
