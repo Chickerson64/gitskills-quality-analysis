@@ -1,0 +1,204 @@
+{
+  "models": {
+    "jev": {
+      "artifact_sha256": "8e8307d898d81fa5ac69c9a44b341911eeb61df05707b1d25771c6ff16424b57",
+      "criteria": {
+        "allow_material_decreases": 0,
+        "directional_minimum": 4,
+        "directional_total": 5,
+        "neutral_minimum": 2,
+        "neutral_total": 3,
+        "rank_tolerance": 0.1,
+        "require_full_coverage": true
+      },
+      "failures": 0,
+      "metered_or_reserved_usd": 0.000760956,
+      "model": "jev-1.14.0",
+      "provider_input_tokens": 18118,
+      "successful": 48,
+      "summary": {
+        "clarity": {
+          "choice_counts": {
+            "1": 1,
+            "2": 15
+          },
+          "metrics": {
+            "choice": {
+              "directional_complete": 5,
+              "directional_improved": 0,
+              "material_declines": 0,
+              "median_directional_delta": 0,
+              "neutral_complete": 3,
+              "neutral_stable": 2,
+              "pass": false
+            },
+            "ordinal_expectation": {
+              "directional_complete": 5,
+              "directional_improved": 3,
+              "material_declines": 2,
+              "median_directional_delta": 0.1200000000000001,
+              "neutral_complete": 3,
+              "neutral_stable": 1,
+              "pass": false
+            }
+          }
+        },
+        "readability": {
+          "choice_counts": {
+            "0": 1,
+            "1": 1,
+            "2": 14
+          },
+          "metrics": {
+            "choice": {
+              "directional_complete": 5,
+              "directional_improved": 2,
+              "material_declines": 0,
+              "median_directional_delta": 0,
+              "neutral_complete": 3,
+              "neutral_stable": 3,
+              "pass": false
+            },
+            "ordinal_expectation": {
+              "directional_complete": 5,
+              "directional_improved": 2,
+              "material_declines": 0,
+              "median_directional_delta": 0.010000000000000009,
+              "neutral_complete": 3,
+              "neutral_stable": 3,
+              "pass": false
+            }
+          }
+        },
+        "specificity": {
+          "choice_counts": {
+            "0": 4,
+            "1": 7,
+            "2": 5
+          },
+          "metrics": {
+            "choice": {
+              "directional_complete": 5,
+              "directional_improved": 4,
+              "material_declines": 0,
+              "median_directional_delta": 1,
+              "neutral_complete": 3,
+              "neutral_stable": 2,
+              "pass": true
+            },
+            "ordinal_expectation": {
+              "directional_complete": 5,
+              "directional_improved": 5,
+              "material_declines": 0,
+              "median_directional_delta": 0.57,
+              "neutral_complete": 3,
+              "neutral_stable": 1,
+              "pass": false
+            }
+          }
+        }
+      },
+      "total_call_seconds": 6.711891834391281
+    },
+    "laya": {
+      "artifact_sha256": "b4bc3b3487a3493ed236fd2c1679a339ce935e2cc877022592b01de267960c5c",
+      "criteria": {
+        "allow_material_decreases": 0,
+        "directional_minimum": 4,
+        "directional_total": 5,
+        "neutral_minimum": 2,
+        "neutral_total": 3,
+        "rank_tolerance": 0.1,
+        "require_full_coverage": true
+      },
+      "failures": 0,
+      "metered_or_reserved_usd": 0.0,
+      "model": "convaiinnovations/laya@fe2b7719c095b82cdb2bfeedefc1fee30e506c21|laya=0.3.13|device=cpu",
+      "provider_input_tokens": 0,
+      "successful": 48,
+      "summary": {
+        "clarity": {
+          "choice_counts": {
+            "0": 13,
+            "1": 1,
+            "2": 2
+          },
+          "metrics": {
+            "choice": {
+              "directional_complete": 5,
+              "directional_improved": 2,
+              "material_declines": 0,
+              "median_directional_delta": 0,
+              "neutral_complete": 3,
+              "neutral_stable": 2,
+              "pass": false
+            },
+            "ordinal_expectation": {
+              "directional_complete": 5,
+              "directional_improved": 2,
+              "material_declines": 0,
+              "median_directional_delta": 0.0008000000000001339,
+              "neutral_complete": 3,
+              "neutral_stable": 2,
+              "pass": false
+            }
+          }
+        },
+        "readability": {
+          "choice_counts": {
+            "1": 8,
+            "2": 8
+          },
+          "metrics": {
+            "choice": {
+              "directional_complete": 5,
+              "directional_improved": 0,
+              "material_declines": 2,
+              "median_directional_delta": 0,
+              "neutral_complete": 3,
+              "neutral_stable": 3,
+              "pass": false
+            },
+            "ordinal_expectation": {
+              "directional_complete": 5,
+              "directional_improved": 0,
+              "material_declines": 0,
+              "median_directional_delta": 0.008399999999999963,
+              "neutral_complete": 3,
+              "neutral_stable": 3,
+              "pass": false
+            }
+          }
+        },
+        "specificity": {
+          "choice_counts": {
+            "1": 8,
+            "2": 8
+          },
+          "metrics": {
+            "choice": {
+              "directional_complete": 5,
+              "directional_improved": 2,
+              "material_declines": 1,
+              "median_directional_delta": 0,
+              "neutral_complete": 3,
+              "neutral_stable": 2,
+              "pass": false
+            },
+            "ordinal_expectation": {
+              "directional_complete": 5,
+              "directional_improved": 2,
+              "material_declines": 1,
+              "median_directional_delta": 0.0775907209279072,
+              "neutral_complete": 3,
+              "neutral_stable": 2,
+              "pass": false
+            }
+          }
+        }
+      },
+      "total_call_seconds": 4.203012707061134
+    }
+  },
+  "provenance": "Aggregate summaries extracted from saved Stage B.2 synthetic model responses. Raw synthetic inputs are tracked separately in src/gitskills_quality/nlp_b2_pairs.json."
+}

@@ -28,3 +28,17 @@
 - Local files remain uncommitted. No push was made.
 
 - 2026-11-24 follow-up: linked the verified project URL in README and PLAN. No issues were added, and no commit or push was made.
+
+## Issue 7 Stage B.1
+
+The bounded local rubric comparison is complete. Wording, option position and Markdown transformations changed Laya choices, and score probabilities provided variation with mixed directional results. The matched synthetic Jev plan awaits explicit approval. [Experiment log](EXPERIMENT_LOG.md)
+
+The authorized synthetic Jev run and offline matched comparison are complete. Both models completed every planned evaluation. Jev had stronger directional probability results on these cases, with discrete ties remaining common on frozen checks. Real-data scoring remains a team decision. [Matched comparison](NLP_METHODOLOGY.md#matched-jev-and-laya-comparison)
+
+Stage B.2 local screening is complete. The frozen 24-pair suite separated directional edits from neutral changes. Laya passed no construct gate. The matched synthetic Jev plan is prepared for a separate authorization decision. [Experiment log](EXPERIMENT_LOG.md)
+
+The final Stage B.2 matched comparison is complete. Jev discrete specificity alone met the frozen gate. The next proposed step is a bounded real-data feasibility pilot subject to rights and spending approval. [Final result](NLP_METHODOLOGY.md#final-stage-b2-outcome)
+
+## Issue 7 pause
+
+Paused after the final synthetic comparison. Aggregate numerical evidence and two comparison figures are available in [issue 7 artifacts](artifacts/issue7/). The [resume record](NLP_METHODOLOGY.md#issue-7-pause-and-resume) describes unresolved decisions and next steps.

@@ -1,0 +1,170 @@
+[
+  {
+    "id": "b2-readability-01",
+    "construct": "readability",
+    "kind": "directional",
+    "first": "Open the nightly export, verify that the first row contains the column headers, and save a copy in the review folder.",
+    "second": "1. Open the nightly export.\n2. Verify that the first row contains the column headers.\n3. Save a copy in the review folder."
+  },
+  {
+    "id": "b2-readability-02",
+    "construct": "readability",
+    "kind": "directional",
+    "first": "The cache is empty after a restart. The first request can take longer. Later requests should return within 200 ms. Report a regression if the third request exceeds 200 ms.",
+    "second": "The cache is empty after a restart, so the first request can take longer.\n\nLater requests should return within 200 ms. Report a regression if the third request exceeds 200 ms."
+  },
+  {
+    "id": "b2-readability-03",
+    "construct": "readability",
+    "kind": "directional",
+    "first": "Keep the old configuration until the new configuration has passed the startup check and the new configuration has passed the shutdown check.",
+    "second": "Keep the old configuration until the new one passes both the startup and shutdown checks."
+  },
+  {
+    "id": "b2-readability-04",
+    "construct": "readability",
+    "kind": "directional",
+    "first": "For preview builds use the sandbox endpoint and a test key. For release builds use the production endpoint and a release key. For local builds use the mock endpoint and no key.",
+    "second": "- Preview builds: sandbox endpoint and test key\n- Release builds: production endpoint and release key\n- Local builds: mock endpoint and no key"
+  },
+  {
+    "id": "b2-readability-05",
+    "construct": "readability",
+    "kind": "directional",
+    "first": "The documentation update, which should happen after the command succeeds, should include the command output, which should be copied as text.",
+    "second": "After the command succeeds, update the documentation. Copy the command output into it as text."
+  },
+  {
+    "id": "b2-readability-06",
+    "construct": "readability",
+    "kind": "neutral",
+    "first": "Save the edited SVG in the assets folder.",
+    "second": "Save the edited SVG file in the assets folder."
+  },
+  {
+    "id": "b2-readability-07",
+    "construct": "readability",
+    "kind": "neutral",
+    "first": "Run the formatter on both modules before running the unit tests.",
+    "second": "Format both modules before running the unit tests."
+  },
+  {
+    "id": "b2-readability-08",
+    "construct": "readability",
+    "kind": "neutral",
+    "first": "Check the French and Spanish landing pages.",
+    "second": "Check the Spanish and French landing pages."
+  },
+  {
+    "id": "b2-clarity-01",
+    "construct": "clarity",
+    "kind": "directional",
+    "first": "Compare the generated manifest with the checked-in manifest. If it lists a retired feature, open a cleanup ticket.",
+    "second": "Compare the generated manifest with the checked-in manifest. If the generated manifest lists a retired feature, open a cleanup ticket."
+  },
+  {
+    "id": "b2-clarity-02",
+    "construct": "clarity",
+    "kind": "directional",
+    "first": "Reject empty names and addresses with invalid postal codes or unsupported countries.",
+    "second": "Reject the record if its name is empty, its postal code is invalid, or its country is unsupported."
+  },
+  {
+    "id": "b2-clarity-03",
+    "construct": "clarity",
+    "kind": "directional",
+    "first": "Email the release notes to maintainers with screenshots.",
+    "second": "Email the release notes and screenshots to the maintainers."
+  },
+  {
+    "id": "b2-clarity-04",
+    "construct": "clarity",
+    "kind": "directional",
+    "first": "Sort pending requests by age and priority.",
+    "second": "Sort pending requests by priority. Within each priority, put the oldest request first."
+  },
+  {
+    "id": "b2-clarity-05",
+    "construct": "clarity",
+    "kind": "directional",
+    "first": "Move the current and archived templates that contain the old logo into the review folder.",
+    "second": "Check both current and archived templates. Move only the templates containing the old logo into the review folder."
+  },
+  {
+    "id": "b2-clarity-06",
+    "construct": "clarity",
+    "kind": "neutral",
+    "first": "If the page has a draft banner, hide the download button.",
+    "second": "Hide the download button when the page has a draft banner."
+  },
+  {
+    "id": "b2-clarity-07",
+    "construct": "clarity",
+    "kind": "neutral",
+    "first": "Copy the signed file into the archive folder.",
+    "second": "Place a copy of the signed file in the archive folder."
+  },
+  {
+    "id": "b2-clarity-08",
+    "construct": "clarity",
+    "kind": "neutral",
+    "first": "Save each receipt as an individual PDF.",
+    "second": "Save each receipt as a separate PDF."
+  },
+  {
+    "id": "b2-specificity-01",
+    "construct": "specificity",
+    "kind": "directional",
+    "first": "Refresh the preview data on weekdays.",
+    "second": "Refresh the preview data at 08:00 UTC on weekdays."
+  },
+  {
+    "id": "b2-specificity-02",
+    "construct": "specificity",
+    "kind": "directional",
+    "first": "Save the generated thumbnail as a PNG.",
+    "second": "Save the generated thumbnail as a 320 × 180 pixel PNG."
+  },
+  {
+    "id": "b2-specificity-03",
+    "construct": "specificity",
+    "kind": "directional",
+    "first": "Run the invoice tests before opening the pull request.",
+    "second": "Run `pytest tests/invoices` before opening the pull request."
+  },
+  {
+    "id": "b2-specificity-04",
+    "construct": "specificity",
+    "kind": "directional",
+    "first": "Keep the generated reports for a limited time.",
+    "second": "Keep the generated reports for 30 calendar days."
+  },
+  {
+    "id": "b2-specificity-05",
+    "construct": "specificity",
+    "kind": "directional",
+    "first": "Use a short timeout for the health check.",
+    "second": "Set the health check timeout to 2 seconds."
+  },
+  {
+    "id": "b2-specificity-06",
+    "construct": "specificity",
+    "kind": "neutral",
+    "first": "Set the export to include exactly 20 rows.",
+    "second": "Set the export row count to 20."
+  },
+  {
+    "id": "b2-specificity-07",
+    "construct": "specificity",
+    "kind": "neutral",
+    "first": "Remove the header above the preview panel.",
+    "second": "Delete the header above the preview panel."
+  },
+  {
+    "id": "b2-specificity-08",
+    "construct": "specificity",
+    "kind": "neutral",
+    "first": "Set the sampling interval to 60 seconds.",
+    "second": "Set the sampling interval to one minute."
+  }
+]

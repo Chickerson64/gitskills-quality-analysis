@@ -11,3 +11,5 @@ Reviewed on 2026-11-24. Phase 0 consulted public documentation pages.
 For Phase 1 acquisition, record the exact revision or archive identifier, checksum, retrieval date, and schema version when available. Verify the documented relationships and coverage against the pinned sample before relying on them.
 
 Phase 1 verified the [pinned sample and companion documentation](DATA_PROVENANCE.md) against local SQLite records. The [data dictionary](DATA_DICTIONARY.md) records observed departures from upstream descriptions.
+
+Issue 7 records the official TypeSafe pricing, model and data handling pages, the pinned Laya model card, and NLP research sources in its [methodology record](NLP_METHODOLOGY.md).

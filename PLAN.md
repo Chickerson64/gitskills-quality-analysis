@@ -19,3 +19,7 @@ Broad implementation work is tracked in GitHub Issues [#3–#9](https://github.c
 - Another teammate can reproduce sample acquisition and schema profiling from recorded commands and identifiers.
 - The team can see the observed coverage and gaps for each proposed measure or proxy.
 - Evidence on units, candidate cohorts, data access, and which outcomes can be piloted is recorded with its rationale. The team approves pilot methods in [DECISIONS.md](docs/DECISIONS.md).
+
+### Issue 7 · Paused
+
+Stage A research and Stages B–B.2 synthetic experiments are complete. Jev discrete specificity was the only model indicator to pass the frozen Stage B.2 gate. Real-data feasibility remains proposed and the issue remains open. See the [pause and resume record](docs/NLP_METHODOLOGY.md#issue-7-pause-and-resume).
