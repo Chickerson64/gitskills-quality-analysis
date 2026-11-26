@@ -1,4 +1,4 @@
-"""Score skill content from the pinned sample with Jev through OpenRouter."""
+"""Score skill content from the pinned sample with Jev through Defapi."""
 
 import argparse
 import csv
@@ -25,7 +25,7 @@ from gitskills_quality.sample import (
     validate_database,
 )
 
-API_URL = "https://openrouter.ai/api/alpha/decisions"
+API_URL = "https://api.defapi.org/api/v1/decisions"
 MODEL = "typesafe/jev-1.13"
 RUBRIC_VERSION = "pilot-2026-11-24-v1"
 MAX_SCORE = 4
@@ -81,6 +81,8 @@ CSV_FIELDS = (
     "file_sha",
     "inferred_language",
     "rubric_version",
+    "rubric_sha256",
+    "language_estimator",
     "model_requested",
     "model_served",
     "provider",
@@ -98,6 +100,12 @@ CSV_FIELDS = (
             f"{name}_probabilities_json",
         )
     ),
+)
+
+LEGACY_CSV_FIELDS = tuple(
+    field
+    for field in CSV_FIELDS
+    if field not in {"rubric_sha256", "language_estimator"}
 )
 
 
@@ -150,7 +158,7 @@ def select_skills(db, limit, seed):
 def request_payload(text):
     return {
         "model": MODEL,
-        "state": {"skill_document": text},
+        "state": text,
         "questions": {
             name: {
                 "type": "score",
@@ -168,6 +176,7 @@ def call_jev(text, api_key):
         data=json.dumps(request_payload(text)).encode("utf-8"),
         headers={
             "Authorization": f"Bearer {api_key}",
+            "Accept": "application/json",
             "Content-Type": "application/json",
         },
         method="POST",
@@ -176,9 +185,14 @@ def call_jev(text, api_key):
         with urlopen(request, timeout=REQUEST_TIMEOUT) as response:
             result = json.loads(response.read())
     except HTTPError as error:
-        raise RuntimeError(f"Jev API returned HTTP {error.code}") from error
+        detail = error.read().decode("utf-8", errors="replace").strip()
+        if detail:
+            raise RuntimeError(
+                f"Defapi returned HTTP {error.code}: {detail[:500]}"
+            ) from error
+        raise RuntimeError(f"Defapi returned HTTP {error.code}") from error
     except URLError as error:
-        raise RuntimeError("Could not reach the Jev API") from error
+        raise RuntimeError("Could not reach the Defapi Decisions API") from error
     if not isinstance(result, dict):
         raise ValueError("Jev API response must be a JSON object")
     return result
@@ -212,10 +226,10 @@ def parse_result(file_sha, language, result):
         "model_requested": MODEL,
         "model_served": result.get("model"),
         "provider": result.get("provider"),
-        "request_id": result.get("id"),
+        "request_id": result.get("id") or result.get("task_id"),
     }
-    if not all(row[field] for field in ("model_served", "provider", "request_id")):
-        raise ValueError("Jev response is missing model, provider, or request ID")
+    if not row["model_served"] or not row["request_id"]:
+        raise ValueError("Defapi response is missing model or task ID")
 
     for name in RUBRICS:
         answer = answers.get(name)
@@ -251,6 +265,8 @@ def parse_result(file_sha, language, result):
     row["input_tokens"] = usage.get("input_tokens")
     row["output_tokens"] = usage.get("output_tokens")
     row["cost"] = usage.get("cost")
+    if row["cost"] is None:
+        row["cost"] = result.get("consumed")
     return row
 
 
@@ -262,15 +278,32 @@ def write_metadata(path, metadata):
 
 def read_completed(csv_path, selected_hashes):
     completed = set()
+    upgrade_empty_legacy_csv = False
     with csv_path.open(encoding="utf-8", newline="") as stream:
         reader = csv.DictReader(stream)
-        if tuple(reader.fieldnames or ()) != CSV_FIELDS:
+        fieldnames = tuple(reader.fieldnames or ())
+        if fieldnames == LEGACY_CSV_FIELDS:
+            if next(reader, None) is not None:
+                raise ValueError(
+                    "Existing Jev CSV has legacy rows; use a new output directory"
+                )
+            upgrade_empty_legacy_csv = True
+        elif fieldnames != CSV_FIELDS:
             raise ValueError("Existing Jev CSV has an unexpected schema")
-        for row in reader:
-            file_sha = row["file_sha"]
-            if file_sha not in selected_hashes or file_sha in completed:
-                raise ValueError("Existing Jev CSV has unexpected or duplicate hashes")
-            completed.add(file_sha)
+        else:
+            for row in reader:
+                file_sha = row["file_sha"]
+                if file_sha not in selected_hashes or file_sha in completed:
+                    raise ValueError(
+                        "Existing Jev CSV has unexpected or duplicate hashes"
+                    )
+                completed.add(file_sha)
+
+    if upgrade_empty_legacy_csv:
+        temporary = csv_path.with_suffix(csv_path.suffix + ".tmp")
+        with temporary.open("w", encoding="utf-8", newline="") as stream:
+            csv.DictWriter(stream, fieldnames=CSV_FIELDS).writeheader()
+        temporary.replace(csv_path)
     return completed
 
 
@@ -341,7 +374,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--database", type=Path, default=Path("data") / DATABASE)
     parser.add_argument(
-        "--output-dir", type=Path, default=Path("outputs/phase1/jev-pilot")
+        "--output-dir", type=Path, default=Path("outputs/phase1/jev-defapi-pilot")
     )
     selection = parser.add_mutually_exclusive_group()
     selection.add_argument("--limit", type=int, default=25)
@@ -350,7 +383,7 @@ def main():
     parser.add_argument(
         "--send",
         action="store_true",
-        help="Send selected skill text to OpenRouter and incur API usage",
+        help="Send selected skill text to Defapi and incur API usage",
     )
     parser.add_argument(
         "--resume", action="store_true", help="Continue a matching partial run"
@@ -375,12 +408,13 @@ def main():
                 "No text was sent; use --send to call Jev."
             )
             return
-        api_key = os.environ.get("OPENROUTER_API_KEY")
+        api_key = os.environ.get("DEFAPI_API_KEY")
         if not api_key:
-            parser.error("--send requires the OPENROUTER_API_KEY environment variable")
+            parser.error("--send requires the DEFAPI_API_KEY environment variable")
         configuration = {
             "revision": REVISION,
             "database_sha256": database_sha256,
+            "api_endpoint": API_URL,
             "model_requested": MODEL,
             "rubric_version": RUBRIC_VERSION,
             "selected_hashes_sha256": hashlib.sha256(

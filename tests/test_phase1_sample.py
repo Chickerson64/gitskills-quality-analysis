@@ -4,6 +4,7 @@ import io
 import json
 import sqlite3
 from contextlib import closing
+from urllib.error import HTTPError
 from zipfile import ZipFile
 
 import pytest
@@ -206,8 +207,8 @@ def test_jev_selects_deterministic_sample_from_full_hash_set(database):
 
 def test_jev_payload_and_response_use_normalized_rubric_scores():
     payload = jev_metrics.request_payload("skill text")
-    assert payload["model"] == jev_metrics.MODEL
-    assert payload["state"] == {"skill_document": "skill text"}
+    assert payload["model"] == "typesafe/jev-1.13"
+    assert payload["state"] == "skill text"
     assert set(payload["questions"]) == set(jev_metrics.RUBRICS)
     assert all(
         question["type"] == "score" for question in payload["questions"].values()
@@ -226,21 +227,24 @@ def test_jev_payload_and_response_use_normalized_rubric_scores():
         "a" * 40,
         "en",
         {
-            "id": "request-1",
-            "model": "typesafe/jev-1.13-20260917",
-            "provider": "TypeSafe",
+            "model": "typesafe/jev-1.13",
             "answers": answers,
-            "usage": {"input_tokens": 50, "output_tokens": 20, "cost": 0.001},
+            "usage": {"input_tokens": 50, "output_tokens": 20},
+            "task_id": "task-1",
+            "consumed": "0.001",
         },
     )
 
+    assert set(result) == set(jev_metrics.CSV_FIELDS)
     assert result["activation_clarity_score_0_1"] == 0.5
     assert result["activation_clarity_position_0_4"] == 2
     assert result["activation_clarity_confidence"] == 0.8
-    assert result["provider"] == "TypeSafe"
+    assert result["request_id"] == "task-1"
+    assert result["provider"] is None
+    assert result["cost"] == "0.001"
 
 
-def test_jev_request_uses_openrouter_and_parses_typed_reply(monkeypatch):
+def test_jev_request_uses_defapi_and_parses_typed_reply(monkeypatch):
     answers = {
         name: {
             "type": "score",
@@ -251,10 +255,10 @@ def test_jev_request_uses_openrouter_and_parses_typed_reply(monkeypatch):
         for name in jev_metrics.RUBRICS
     }
     reply = {
-        "id": "request-2",
-        "model": "typesafe/jev-1.13-20260917",
-        "provider": "TypeSafe",
+        "model": "typesafe/jev-1.13",
         "answers": answers,
+        "usage": {"input_tokens": 50, "output_tokens": 20},
+        "task_id": "task-2",
     }
     requests = []
 
@@ -266,11 +270,57 @@ def test_jev_request_uses_openrouter_and_parses_typed_reply(monkeypatch):
     result = jev_metrics.call_jev("skill text", "test-key")
 
     request, timeout = requests[0]
-    assert request.full_url == jev_metrics.API_URL
+    assert request.full_url == "https://api.defapi.org/api/v1/decisions"
     assert request.get_header("Authorization") == "Bearer test-key"
+    assert request.get_header("Accept") == "application/json"
     assert timeout == jev_metrics.REQUEST_TIMEOUT
-    assert json.loads(request.data)["state"] == {"skill_document": "skill text"}
-    assert result["provider"] == "TypeSafe"
+    assert json.loads(request.data)["state"] == "skill text"
+    assert result["task_id"] == "task-2"
+
+
+def test_jev_request_surfaces_defapi_error_message(monkeypatch):
+    def fake_urlopen(request, timeout):
+        raise HTTPError(
+            jev_metrics.API_URL,
+            401,
+            "Unauthorized",
+            None,
+            io.BytesIO(b'{"error":{"message":"Invalid API key"}}'),
+        )
+
+    monkeypatch.setattr(jev_metrics, "urlopen", fake_urlopen)
+    with pytest.raises(
+        RuntimeError, match="Defapi returned HTTP 401:.*Invalid API key"
+    ):
+        jev_metrics.call_jev("skill text", "test-key")
+
+
+def test_jev_resume_upgrades_header_only_legacy_csv(tmp_path):
+    csv_path = tmp_path / "jev_metrics.csv"
+    with csv_path.open("w", encoding="utf-8", newline="") as stream:
+        csv.DictWriter(
+            stream, fieldnames=jev_metrics.LEGACY_CSV_FIELDS
+        ).writeheader()
+
+    assert jev_metrics.read_completed(csv_path, set()) == set()
+
+    with csv_path.open(encoding="utf-8", newline="") as stream:
+        assert tuple(csv.DictReader(stream).fieldnames) == jev_metrics.CSV_FIELDS
+
+
+def test_jev_resume_rejects_nonempty_legacy_csv(tmp_path):
+    csv_path = tmp_path / "jev_metrics.csv"
+    with csv_path.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(
+            stream, fieldnames=jev_metrics.LEGACY_CSV_FIELDS
+        )
+        writer.writeheader()
+        writer.writerow(
+            {field: "legacy" for field in jev_metrics.LEGACY_CSV_FIELDS}
+        )
+
+    with pytest.raises(ValueError, match="legacy rows"):
+        jev_metrics.read_completed(csv_path, set())
 
 
 def test_jev_run_persists_results_without_saving_skill_text(tmp_path, monkeypatch):
@@ -284,10 +334,10 @@ def test_jev_run_persists_results_without_saving_skill_text(tmp_path, monkeypatc
         for name in jev_metrics.RUBRICS
     }
     response = {
-        "id": "request-3",
-        "model": "typesafe/jev-1.13-20260917",
-        "provider": "TypeSafe",
+        "model": "typesafe/jev-1.13",
         "answers": answers,
+        "usage": {"input_tokens": 50, "output_tokens": 20},
+        "task_id": "task-3",
     }
     calls = []
 

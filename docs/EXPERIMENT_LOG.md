@@ -28,6 +28,14 @@ The initial raw download used curl against the same pinned URL. A clean-director
 
 The profile reproduced 29,786 occurrences, 13,000 content groups, 11,841 repositories, zero logical join orphans, and 3,010 usable histories. It verified all 13,016 stored texts by Git blob hash and found 150 last-commit timestamps later than occurrence discovery. Two runs produced 20 byte-identical files, including JSON, CSV, PNG, and SVG. The review agent reproduced the profile in an isolated temporary location. The [exploratory record](EXPLORATION.md) defines units, exclusions, and figures.
 
+## 2026-11-25 · P1-03 · Jev endpoint authentication attempt
+
+The user ran the initial Jev `--send` command while the script targeted OpenRouter, but their credential was from Defapi. The OpenRouter request returned HTTP 401 and produced no scored result. The request body contained the first selected skill; the 401 response does not establish whether OpenRouter received or retained it. A separate key check sent to OpenRouter also returned 401. This was an invalid provider-mismatch attempt, not a Jev measurement. The code was subsequently switched to Defapi; the next user-reported attempt is logged in P1-04. The credential and skill text are not recorded here.
+
+## 2026-11-25 · P1-04 · Defapi response persistence failure
+
+The user ran `--send` after the Defapi endpoint correction. The API returned a score response, but `csv.DictWriter` rejected `rubric_sha256` and `language_estimator` because those fields were absent from the CSV header. No score row was persisted; the first selected skill will need to be submitted again when resuming, which may incur another API charge. The fix adds both fields to the schema and upgrades a header-only CSV from the previous schema. No credential, task response, or skill text is recorded here.
+
 ## 2026-11-24 · P1-02 · Feasibility checks
 
 Read-only `sqlite3` queries in the [metric feasibility record](METRIC_FEASIBILITY.md) reproduced chronology and coverage. The [cohort screen](SOURCE_CODE_COHORT.md) reproduced 966 Python, 775 TypeScript, and 367 JavaScript candidate repositories. The corrected sibling query found 3,876 nonempty-text files matching the three extensions across 805 repositories. These are available candidate counts under the documented filters. Historical revision recovery and longitudinal edit coverage remain unmeasured. No comparator files were downloaded for this screen.

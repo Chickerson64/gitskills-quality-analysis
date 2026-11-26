@@ -1,0 +1,17 @@
+{
+  "revision": "fff3df93beeee51a5444450891751f143e38da3e",
+  "database_sha256": "683888c923a51952fb66f83f21351ed5bf1127ddddf380e517592ae27c367658",
+  "unit": "one row per distinct file_sha",
+  "row_count": 13000,
+  "definitions": {
+    "file_bytes": "UTF-8 bytes in the complete representative document",
+    "characters": "Unicode code points in the complete representative document",
+    "physical_lines": "newline-delimited lines; count a final unterminated line",
+    "nonblank_lines": "newline-delimited lines containing non-whitespace characters",
+    "body_chars": "upstream parser's body character count, when available",
+    "copy_count": "repository-path occurrences for the hash, including the representative",
+    "additional_occurrences": "copy_count minus one; does not identify an originating copy",
+    "repository_count": "distinct repositories containing the hash"
+  },
+  "raw_skill_text_included": false
+}
