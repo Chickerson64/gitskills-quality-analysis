@@ -97,3 +97,32 @@ the explicit `--all --send` flags and a separate output directory:
 ```sh
 PYTHONPATH=src uv run --locked python -m gitskills_quality.jev_metrics --all --send --output-dir outputs/phase1/jev-defapi-full
 ```
+
+## Additional exploratory Jev quality dimensions
+
+The [quality-metrics command](../src/gitskills_quality/jev_quality_metrics.py)
+uses the same pinned sample, representative text selection, Defapi endpoint,
+and Jev model, with six additional exploratory rubrics: failure handling and
+recovery, safety boundaries, state and repeatability, navigability, cohesion,
+and modularity/composability. These score how appropriately each aspect is
+addressed in the document; they do not establish technical correctness or
+actual safety. Omission may be appropriate when a dimension is not relevant.
+The six rubrics are candidates for team review, not approved or validated
+quality measures.
+
+The command defaults to a deterministic 25-hash local preflight. Use `--send`
+to submit skill text to Defapi; use `--all --send` only after reviewing a pilot.
+Output is kept separate from the original three-metric results, and resumable
+runs require the same rubric version and selection:
+
+```sh
+PYTHONPATH=src uv run --locked python -m gitskills_quality.jev_quality_metrics
+PYTHONPATH=src uv run --locked python -m gitskills_quality.jev_quality_metrics --send
+PYTHONPATH=src uv run --locked python -m gitskills_quality.jev_quality_metrics --all --send
+```
+
+The default output directory is
+`outputs/phase1/jev-quality-pilot/`, containing
+`jev_quality_metrics.csv` and `jev_quality_metrics_metadata.json`. As with the
+original Jev pilot, review Defapi's data-handling terms before sending public
+skill text; never submit private or confidential material.

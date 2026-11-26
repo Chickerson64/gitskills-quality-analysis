@@ -44,3 +44,15 @@ and regenerate the audit. A separate read-only reviewer independently reconciled
 group, occurrence and history counts in SQLite and recommended explicit coverage
 denominators, a visible first ECDF jump and clearer leakage limits. The main
 agent applied those changes and ran focused checks and full regeneration.
+
+## 2026-11-25 · Additional exploratory Jev rubrics
+
+Copilot SDK implemented a separate resumable exporter for six user-selected
+candidate dimensions: failure recovery, safety boundaries, state/repeatability,
+navigability, cohesion, and modularity/composability. It reuses the established
+Defapi endpoint/model conventions and pinned-sample selection while keeping
+outputs separate from the original three-metric CSV. Added synthetic tests for
+the six rubrics, response validation, output persistence, and resume behavior.
+No skill text was sent to the API during implementation or validation. The new
+dimensions remain exploratory pending team review; commands are documented in
+[DATA_PROVENANCE.md](DATA_PROVENANCE.md).
