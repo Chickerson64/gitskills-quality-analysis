@@ -1,0 +1,216 @@
+{
+  "api": {
+    "cache_hits": 260,
+    "http_200": 812,
+    "http_404": 7,
+    "requests": 819,
+    "response_bytes": 45733428
+  },
+  "attempted": 100,
+  "by_language": {
+    "C#": {
+      "measured": 3
+    },
+    "C++": {
+      "measured": 1
+    },
+    "Go": {
+      "measured": 1
+    },
+    "JavaScript": {
+      "measured": 7,
+      "no_measured_source": 4,
+      "skill_blob:no_root_license_evidence": 1,
+      "skill_blob:skill_blob_mismatch": 1
+    },
+    "Python": {
+      "measured": 29,
+      "metadata:http_404": 4,
+      "no_measured_source": 2,
+      "skill_blob:skill_blob_mismatch": 1
+    },
+    "Rust": {
+      "measured": 4,
+      "metadata:http_404": 1
+    },
+    "Shell": {
+      "measured": 10,
+      "no_measured_source": 2
+    },
+    "TypeScript": {
+      "measured": 22,
+      "metadata:http_404": 2,
+      "no_measured_source": 1,
+      "revision:no_revision": 1,
+      "skill_blob:skill_blob_mismatch": 2,
+      "tree:incomplete_or_wrong_tree": 1
+    }
+  },
+  "database_sha256": "683888c923a51952fb66f83f21351ed5bf1127ddddf380e517592ae27c367658",
+  "measured_repositories": 77,
+  "paired_differences": {
+    "age_days": {
+      "eligible": 77,
+      "max": 141.21967592592594,
+      "median": 0.0,
+      "min": -385.39070601851853,
+      "missing": 23,
+      "total": 100
+    },
+    "bytes": {
+      "eligible": 77,
+      "max": 53998,
+      "median": 1068,
+      "min": -120499,
+      "missing": 23,
+      "total": 100
+    },
+    "nonblank_lines": {
+      "eligible": 77,
+      "max": 565,
+      "median": -3,
+      "min": -2622,
+      "missing": 23,
+      "total": 100
+    },
+    "path_touches": {
+      "eligible": 77,
+      "max": 34,
+      "median": 0,
+      "min": -5,
+      "missing": 23,
+      "total": 100
+    },
+    "physical_lines": {
+      "eligible": 77,
+      "max": 817,
+      "median": 11,
+      "min": -2765,
+      "missing": 23,
+      "total": 100
+    },
+    "tree_matches": {
+      "eligible": 77,
+      "max": 2,
+      "median": 0,
+      "min": -12,
+      "missing": 23,
+      "total": 100
+    }
+  },
+  "seed": "issue3-v1",
+  "source_status": {
+    "observed": 354
+  },
+  "statistics": {
+    "age_days": {
+      "skill": {
+        "eligible": 86,
+        "max": 191.21704861111112,
+        "median": 19.80669560185185,
+        "min": 0.0,
+        "missing": 0,
+        "total": 86
+      },
+      "source": {
+        "eligible": 354,
+        "max": 3817.0748842592593,
+        "median": 13.87273148148148,
+        "min": 0.0,
+        "missing": 0,
+        "total": 354
+      }
+    },
+    "bytes": {
+      "skill": {
+        "eligible": 86,
+        "max": 60464,
+        "median": 6164.0,
+        "min": 248,
+        "missing": 0,
+        "total": 86
+      },
+      "source": {
+        "eligible": 354,
+        "max": 121760,
+        "median": 5105.0,
+        "min": 13,
+        "missing": 0,
+        "total": 354
+      }
+    },
+    "nonblank_lines": {
+      "skill": {
+        "eligible": 86,
+        "max": 759,
+        "median": 86.5,
+        "min": 8,
+        "missing": 0,
+        "total": 86
+      },
+      "source": {
+        "eligible": 354,
+        "max": 2729,
+        "median": 122.5,
+        "min": 1,
+        "missing": 0,
+        "total": 354
+      }
+    },
+    "path_touches": {
+      "skill": {
+        "eligible": 86,
+        "max": 37,
+        "median": 1.0,
+        "min": 1,
+        "missing": 0,
+        "total": 86
+      },
+      "source": {
+        "eligible": 354,
+        "max": 75,
+        "median": 1.0,
+        "min": 1,
+        "missing": 0,
+        "total": 354
+      }
+    },
+    "physical_lines": {
+      "skill": {
+        "eligible": 86,
+        "max": 1044,
+        "median": 117.0,
+        "min": 10,
+        "missing": 0,
+        "total": 86
+      },
+      "source": {
+        "eligible": 354,
+        "max": 2822,
+        "median": 145.0,
+        "min": 1,
+        "missing": 0,
+        "total": 354
+      }
+    },
+    "tree_matches": {
+      "skill": {
+        "eligible": 86,
+        "max": 3,
+        "median": 1.0,
+        "min": 1,
+        "missing": 0,
+        "total": 86
+      },
+      "source": {
+        "eligible": 354,
+        "max": 13,
+        "median": 1.0,
+        "min": 1,
+        "missing": 0,
+        "total": 354
+      }
+    }
+  },
+  "verified": 87
+}

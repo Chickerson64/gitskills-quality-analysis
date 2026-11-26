@@ -21,3 +21,7 @@ Broad implementation work is tracked in GitHub Issues [#3–#9](https://github.c
 - Evidence on units, candidate cohorts, data access, and which outcomes can be piloted is recorded with its rationale. The team approves pilot methods in [DECISIONS.md](docs/DECISIONS.md).
 
 Issue 4 has delivered a [descriptive sample pilot](docs/TRADITIONAL_METRICS.md). Modeling and comparator rules remain pending team approval.
+
+Issue 3 has delivered a [bounded same-tree pilot](docs/SOURCE_CODE_COHORT.md#issue-3-acquisition-pilot) for team review.
+
+Issue 3 full acquisition is in progress. The [full acquisition record](docs/SOURCE_CODE_COHORT.md#full-nine-language-acquisition) describes milestones and resumption.

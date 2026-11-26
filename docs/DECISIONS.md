@@ -24,3 +24,19 @@ Add the approval reference, alternatives considered, and downstream implications
 | --- | --- |
 | Implemented for descriptive pilot | Measure verified whole-file size, front matter structure, snapshot exact reuse and conditional path history. Export reuse separately. See [definitions](TRADITIONAL_METRICS.md). |
 | Pending team approval | Adopt comparator eligibility, denominators and anchors with Issue 3. Approve modeling units, splits and history eligibility before inference. |
+
+| Status | Issue 3 item |
+| --- | --- |
+| Implemented for bounded pilot | Use equal language strata, same-tree verification, pinned path history, and a common within-tree exact duplication frame. [Pilot protocol and evidence](SOURCE_CODE_COHORT.md#issue-3-acquisition-pilot) |
+| Pending team approval | Confirm licensing review, frame exclusions, attrition handling, weights and expansion budget before larger comparisons. |
+
+| Status | Expanded Issue 3 item |
+| --- | --- |
+| Implemented for bounded pilot | Expand to nine languages and retain location and front matter as variables. Preserve original cohort for sensitivity. [Results](SOURCE_CODE_COHORT.md#nine-language-expansion-pilot) |
+| Pending | Approve batching and budget for full acquisition and a separate historical license recovery audit. |
+
+| Status | Full Issue 3 acquisition |
+| --- | --- |
+| Authorized and in progress | Freeze the 3,743-repository expanded frame, choose one deterministic occurrence per repository, retain terminal failures, and exclude repositories missing license labels. |
+| Analysis convention | Keep pinned-sample reuse separate. Report repository bootstrap uncertainty conditional on complete pairs and distinguish original repository membership from original occurrence eligibility. |
+| Finalized by team | The frozen 3,743-repository manifest is the final comparator acquisition scope. Licensing and resource limits rule out broader acquisition for this study. Missing-license repositories remain excluded. |
