@@ -37,7 +37,8 @@ The [model command](src/gitskills_quality/model.py) compares a random-forest
 regressor with a training-set median baseline for observed `copy_count` and
 `repository_count`. It uses one row per distinct hash, content size/line/body
 measures, and—when supplied—front-matter validity and the three provisional
-Jev scores. Run the traditional-metrics exporter first to include
+Jev scores. The six additional Jev quality scores are included with
+`--jev-quality-csv`. Run the traditional-metrics exporter first to include
 front-matter validity:
 
 ```sh
@@ -45,6 +46,7 @@ PYTHONPATH=src uv run --locked python -m gitskills_quality.traditional --output-
 PYTHONPATH=src uv run --locked python -m gitskills_quality.model \
   --traditional-csv outputs/phase1/traditional/blob_predictors.csv \
   --jev-csv outputs/phase1/jev-defapi-full/jev_metrics.csv \
+  --jev-quality-csv outputs/phase1/jev-quality-full/jev_quality_metrics.csv \
   --output-dir outputs/model
 ```
 

@@ -99,3 +99,47 @@ The existing Courtside Drive folder was located via the authenticated
 connector. Cutover is pending a destination-controlled public encryption
 recipient. Keep acquisition on the source until the encrypted transfer can
 be completed. No archive or key material belongs in Git.
+
+## 2026-11-25 · Regression with six additional Jev metrics
+
+Ran the regression with the original three Jev scores and the six new Jev
+quality scores. The inputs were the pinned-sample skill metrics (13,000 hashes,
+SHA-256 `4f21e5d53514bb98bef51acd0495bc6e9c10e500c2af9ace79b2b886b7f38568`),
+the original Jev scores (13,000 hashes, SHA-256
+`75a11ebd80119eae434d405367618cb63d3c9da27046b031bcc6dc14a0411b6b`), and the
+quality scores (13,000 hashes, SHA-256
+`5de4cf998a5c67c84335f2b9b62e7c695f5b1fc459254dd091113f5305596d7d`). Both
+Jev CSVs matched every hash in the skill metrics input. The Python 3.13.18
+environment used scikit-learn 1.9.1; the working tree was based on `6d3f292`
+with uncommitted changes.
+
+```sh
+PYTHONPATH=src uv run --locked python -m gitskills_quality.model \
+  --skills-csv outputs/phase1/skill_metrics.csv \
+  --jev-csv outputs/phase1/jev-defapi-full/jev_metrics.csv \
+  --jev-quality-csv outputs/phase1/jev-quality-full/jev_quality_metrics.csv \
+  --output-dir outputs/model/pilot-2026-11-25-with-quality
+```
+
+The seed-17 random distinct-hash split was unchanged from the prior model run:
+10,400 training and 2,600 test hashes. Features were the five size/line/body
+measures, three original Jev scores, six new Jev scores, and inferred language.
+The random forest used 200 trees, minimum leaf size 2, seed 17, and serial
+execution (`n_jobs=1`) to make predictions byte-reproducible.
+For `copy_count`, median baseline MAE/RMSE/R² were 1.1873/6.2198/-0.0378;
+random forest results were 2.0106/6.1517/-0.0152. For `repository_count`,
+baseline metrics were 0.7473/4.0128/-0.0359 and random forest results were
+1.2853/3.9575/-0.0076. The forest had higher MAE than the median baseline on
+both outcomes, but slightly lower RMSE. Compared with the prior forest using
+only the three original Jev scores, adding the six scores modestly lowered
+both forest MAE and RMSE; this single split does not establish that the six
+scores generalize or provide validated quality signals.
+
+Outputs are in ignored
+`outputs/model/pilot-2026-11-25-with-quality/model_metrics.json` and
+`test_predictions.csv`. This remains a contemporaneous exploratory association:
+copy and repository counts are reuse proxies, not direct quality labels, and
+the random hash split can leave related skills or repositories in both sets.
+No new Jev API requests were made for this model run.
+A second run with the same inputs produced byte-identical metrics JSON and
+prediction CSV.

@@ -32,6 +32,14 @@ OPTIONAL_NUMERIC_FEATURES = {
         "instruction_actionability_score_0_1",
         "prose_readability_score_0_1",
     ),
+    "jev_quality": (
+        "failure_recovery_score_0_1",
+        "safety_boundaries_score_0_1",
+        "state_repeatability_score_0_1",
+        "navigability_score_0_1",
+        "cohesion_score_0_1",
+        "modularity_composability_score_0_1",
+    ),
 }
 TARGETS = {
     "copy_count": "Observed repository-path occurrences per distinct file hash",
@@ -68,7 +76,9 @@ def numeric_value(value, field, file_sha):
     return number
 
 
-def load_dataset(skills_path, traditional_path=None, jev_path=None):
+def load_dataset(
+    skills_path, traditional_path=None, jev_path=None, jev_quality_path=None
+):
     skills, skill_fields = read_csv(skills_path)
     missing = set((*BASE_NUMERIC_FEATURES, *TARGETS)) - set(skill_fields)
     if missing:
@@ -77,7 +87,11 @@ def load_dataset(skills_path, traditional_path=None, jev_path=None):
         )
 
     optional_sources = []
-    for kind, path in (("traditional", traditional_path), ("jev", jev_path)):
+    for kind, path in (
+        ("traditional", traditional_path),
+        ("jev", jev_path),
+        ("jev_quality", jev_quality_path),
+    ):
         if path is None:
             continue
         rows, fields = read_csv(path)
@@ -87,9 +101,16 @@ def load_dataset(skills_path, traditional_path=None, jev_path=None):
         source_features = tuple(
             field for field in OPTIONAL_NUMERIC_FEATURES[kind] if field in fields
         )
-        if kind == "jev" and "inferred_language" in fields:
+        if kind in {"jev", "jev_quality"} and "inferred_language" in fields:
             source_features += ("inferred_language",)
         for file_sha, row in rows.items():
+            if (
+                "inferred_language" in source_features
+                and skills[file_sha].get("inferred_language")
+                and row.get("inferred_language")
+                and skills[file_sha]["inferred_language"] != row["inferred_language"]
+            ):
+                raise ValueError(f"{file_sha}: Jev language labels do not match")
             skills[file_sha].update(
                 {field: row.get(field) for field in source_features}
             )
@@ -100,7 +121,8 @@ def load_dataset(skills_path, traditional_path=None, jev_path=None):
     for kind, _, features, _ in optional_sources:
         for feature in features:
             if feature == "inferred_language":
-                categorical_features.append(feature)
+                if feature not in categorical_features:
+                    categorical_features.append(feature)
             else:
                 numeric_features.append(feature)
 
@@ -136,6 +158,8 @@ def load_dataset(skills_path, traditional_path=None, jev_path=None):
             kind: {
                 **file_provenance(path, row_count),
                 "features": list(features),
+                "matched_hashes": row_count,
+                "hash_coverage": row_count / len(skills),
             }
             for kind, path, features, row_count in optional_sources
         },
@@ -189,7 +213,7 @@ def make_model(numeric_count, has_language):
                     n_estimators=200,
                     min_samples_leaf=2,
                     random_state=SEED,
-                    n_jobs=-1,
+                    n_jobs=1,
                 ),
             ),
         ]
@@ -204,9 +228,15 @@ def regression_metrics(observed, predicted):
     }
 
 
-def generate(skills_path, output_dir, traditional_path=None, jev_path=None):
+def generate(
+    skills_path,
+    output_dir,
+    traditional_path=None,
+    jev_path=None,
+    jev_quality_path=None,
+):
     records, numeric_features, categorical_features, provenance = load_dataset(
-        skills_path, traditional_path, jev_path
+        skills_path, traditional_path, jev_path, jev_quality_path
     )
     indices = np.arange(len(records))
     train_indices, test_indices = train_test_split(
@@ -235,6 +265,7 @@ def generate(skills_path, output_dir, traditional_path=None, jev_path=None):
                 "copy_count and derived reuse counts",
                 "repository_count",
                 "retrospective path age and touch counts",
+                "Jev confidence and probability fields",
             ],
         },
         "imputation": "numeric training-set medians with missingness indicators",
@@ -245,6 +276,7 @@ def generate(skills_path, output_dir, traditional_path=None, jev_path=None):
                 "n_estimators": 200,
                 "min_samples_leaf": 2,
                 "random_state": SEED,
+                "n_jobs": 1,
             },
         },
         "targets": {},
@@ -316,6 +348,7 @@ def main():
     )
     parser.add_argument("--traditional-csv", type=Path)
     parser.add_argument("--jev-csv", type=Path)
+    parser.add_argument("--jev-quality-csv", type=Path)
     parser.add_argument("--output-dir", type=Path, default=Path("outputs/model"))
     args = parser.parse_args()
     try:
@@ -324,6 +357,7 @@ def main():
             args.output_dir,
             args.traditional_csv,
             args.jev_csv,
+            args.jev_quality_csv,
         )
     except (OSError, ValueError, csv.Error) as error:
         parser.exit(1, f"{error}\n")
