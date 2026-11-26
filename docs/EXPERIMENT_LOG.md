@@ -39,3 +39,10 @@ The user ran `--send` after the Defapi endpoint correction. The API returned a s
 ## 2026-11-24 · P1-02 · Feasibility checks
 
 Read-only `sqlite3` queries in the [metric feasibility record](METRIC_FEASIBILITY.md) reproduced chronology and coverage. The [cohort screen](SOURCE_CODE_COHORT.md) reproduced 966 Python, 775 TypeScript, and 367 JavaScript candidate repositories. The corrected sibling query found 3,876 nonempty-text files matching the three extensions across 805 repositories. These are available candidate counts under the documented filters. Historical revision recovery and longitudinal edit coverage remain unmeasured. No comparator files were downloaded for this screen.
+
+## Issue 4 traditional metrics
+
+Validated both pinned sample digests and SQLite integrity, then regenerated the
+Phase 1 audit under `outputs/issue4-audit`. The 64-blob pilot preceded the full
+13,000-blob run. See [commands and results](TRADITIONAL_METRICS.md#reproduce).
+Two full runs produced identical CSV, JSON, PNG and SVG files.

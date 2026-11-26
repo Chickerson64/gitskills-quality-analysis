@@ -37,3 +37,10 @@ For future AI-assisted work, record the date, tool, purpose, affected files, che
 - **Copilot SDK research and implementation.** Initially used OpenRouter documentation, then corrected the provider to Defapi after the user clarified their account and supplied the provider's Decisions endpoint and typed request/response examples. Updated the three-metric Jev pipeline, explicit send opt-in, resumable score output, focused synthetic tests, and reproduction notes. The project user approved using all hashes in the pinned public-skill sample as the pilot selection frame, removing the per-hash allowlist. No skill content or API credentials were sent by the assistant.
 - **User-reported API attempts.** The earlier OpenRouter-configured command, run with a Defapi credential, returned HTTP 401; its request body may have reached OpenRouter. After the provider correction, Defapi returned a score response but local CSV persistence failed because the row schema omitted two provenance fields. No key or raw skill text is recorded here.
 - **Research status.** The 0–4 rubric anchors and normalized 0–1 scores are exploratory candidates for team review. Human-label validation, language coverage, Defapi terms/data handling, and actual Defapi API run results remain outstanding.
+## Issue 4 traditional metrics
+
+Codex used the GitSkills sample validation skill to validate the pinned inputs
+and regenerate the audit. A separate read-only reviewer independently reconciled
+group, occurrence and history counts in SQLite and recommended explicit coverage
+denominators, a visible first ECDF jump and clearer leakage limits. The main
+agent applied those changes and ran focused checks and full regeneration.

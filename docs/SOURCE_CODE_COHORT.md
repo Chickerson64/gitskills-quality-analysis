@@ -63,3 +63,5 @@ Shared repositories control some project-level differences. File age, release st
 ## Status and decisions
 
 Reviewed the official sample and service documentation. Phase 1 did not download comparator source files or measure the success rate of historical tree recovery. A shell probe to the GitHub API endpoint could not resolve `api.github.com` in the workspace sandbox. The team needs to approve eligibility, strata and weights, revision reconstruction and fallback, licensing and retention, request budget, and comparable history and clone definitions. A useful Phase 2 feasibility result would report attempted and eligible counts per stage, the share of pinned trees with a verified skill blob, the yield of eligible code, and paired sample sizes for each approved metric.
+
+See the [Issue 4 measurement alignment proposal](TRADITIONAL_METRICS.md#issue-3-coordination) for shared file and history rules.
