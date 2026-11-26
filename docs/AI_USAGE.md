@@ -27,6 +27,16 @@ For future AI-assisted work, record the date, tool, purpose, affected files, che
 - **Independent review.** A fourth subagent reviewed the acquisition, profiling, figures, method claims, and leakage risks read-only. It identified a clipped size title, a sibling query that included 75 zero-byte files, a direct NumPy import with only a transitive dependency, limited inline-code stripping, and an embedded NUL worth recording. The principal agent shortened the title, excluded zero-byte files, removed the direct dependency, documented the exact Markdown filter, and added the NUL count to JSON. The reviewer rechecked the fixes and reported no remaining material implementation findings.
 - **Human ownership.** Team approval of candidate methods and comparator access is pending. The branch has no Phase 1 commits. The team owns the academic report and merge decision.
 
+## 2026-11-24 · Phase 1 basic metrics export
+
+- **Copilot SDK implementation.** Added a content-level export for verified size and exact-copy counts, plus focused synthetic tests and reproduction documentation. The CSV excludes raw skill text and its metadata records the pinned input revision and checksum.
+- **Verification limits.** Workspace diagnostics reported no code errors. Pytest and Ruff could not be run because Python, uv, and the sample database were unavailable in this environment. No sample metrics were generated.
+
+## 2026-11-24 · Phase 1 Jev pilot setup
+
+- **Copilot SDK research and implementation.** Initially used OpenRouter documentation, then corrected the provider to Defapi after the user clarified their account and supplied the provider's Decisions endpoint and typed request/response examples. Updated the three-metric Jev pipeline, explicit send opt-in, resumable score output, focused synthetic tests, and reproduction notes. The project user approved using all hashes in the pinned public-skill sample as the pilot selection frame, removing the per-hash allowlist. No skill content or API credentials were sent by the assistant.
+- **User-reported API attempts.** The earlier OpenRouter-configured command, run with a Defapi credential, returned HTTP 401; its request body may have reached OpenRouter. After the provider correction, Defapi returned a score response but local CSV persistence failed because the row schema omitted two provenance fields. No key or raw skill text is recorded here.
+- **Research status.** The 0–4 rubric anchors and normalized 0–1 scores are exploratory candidates for team review. Human-label validation, language coverage, Defapi terms/data handling, and actual Defapi API run results remain outstanding.
 ## Issue 4 traditional metrics
 
 Codex used the GitSkills sample validation skill to validate the pinned inputs

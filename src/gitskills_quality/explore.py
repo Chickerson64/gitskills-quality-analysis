@@ -2,7 +2,6 @@
 
 import argparse
 import csv
-import hashlib
 import json
 import math
 import re
@@ -18,6 +17,7 @@ from gitskills_quality.sample import (
     DATABASE,
     DATABASE_SHA256,
     REVISION,
+    git_blob_sha,
     open_database,
     validate_database,
 )
@@ -168,8 +168,7 @@ def content_profile(db):
         if content is None:
             continue
         audit["nonrepresentatives_with_content"] += not primary
-        blob_sha = hashlib.sha1(f"blob {len(content)}\0".encode() + content).hexdigest()
-        audit["stored_content_blob_sha_mismatches"] += blob_sha != sha
+        audit["stored_content_blob_sha_mismatches"] += git_blob_sha(content) != sha
         try:
             decoded = content.decode("utf-8")
         except UnicodeDecodeError:

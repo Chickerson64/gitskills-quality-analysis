@@ -1,12 +1,20 @@
+import csv
 import hashlib
 import io
+import json
 import sqlite3
 from contextlib import closing
+from urllib.error import HTTPError
 from zipfile import ZipFile
 
 import pytest
 
-from gitskills_quality import sample
+from gitskills_quality import jev_metrics, sample
+from gitskills_quality.basic_metrics import (
+    CSV_FIELDS,
+    compute_skill_metrics,
+    write_outputs,
+)
 from gitskills_quality.explore import language_input, profile
 
 
@@ -131,6 +139,237 @@ def test_profile_preserves_distinct_units_and_uses_compound_join(database):
     }
     licenses = next(row for row in missing if row["field"] == "license")
     assert (licenses["n"], licenses["null"], licenses["blank_text"]) == (2, 1, 1)
+
+
+def test_basic_metrics_export_one_row_per_hash_without_text(database, tmp_path):
+    with closing(sample.open_database(database)) as db:
+        rows = compute_skill_metrics(db)
+
+    by_hash = {row["file_sha"]: row for row in rows}
+    assert len(rows) == 2
+    assert sorted(row["copy_count"] for row in rows) == [1, 2]
+    copied = next(row for row in rows if row["copy_count"] == 2)
+    assert copied["file_bytes"] == 8
+    assert copied["characters"] == 7
+    assert copied["physical_lines"] == 2
+    assert copied["nonblank_lines"] == 2
+    assert copied["body_chars"] == 7
+    assert copied["additional_occurrences"] == 1
+    assert copied["repository_count"] == 2
+
+    csv_path, metadata_path = write_outputs(tmp_path, rows, sample.DATABASE_SHA256)
+    with csv_path.open(encoding="utf-8", newline="") as stream:
+        exported = list(csv.DictReader(stream))
+    metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+
+    assert tuple(exported[0]) == CSV_FIELDS
+    assert {row["file_sha"] for row in exported} == set(by_hash)
+    assert "content" not in exported[0]
+    assert metadata["row_count"] == 2
+    assert metadata["raw_skill_text_included"] is False
+    assert metadata["database_sha256"] == sample.DATABASE_SHA256
+
+
+def test_basic_metrics_reject_content_that_does_not_match_its_hash(database):
+    with closing(sqlite3.connect(database)) as db:
+        db.execute(
+            "UPDATE artifacts SET content = 'changed' WHERE dedup_primary = 1 "
+            "AND repo_full_name = 'o/a'"
+        )
+        db.commit()
+    with closing(sample.open_database(database)) as db:
+        with pytest.raises(ValueError, match="does not match hash"):
+            compute_skill_metrics(db)
+
+
+def test_jev_selects_deterministic_sample_from_full_hash_set(database):
+    with closing(sample.open_database(database)) as db:
+        representatives = {
+            row["file_sha"]: row["content"]
+            for row in db.execute(
+                "SELECT file_sha, content FROM artifacts WHERE dedup_primary = 1"
+            )
+        }
+        all_skills = jev_metrics.select_skills(db, limit=None, seed=17)
+        first_sample = jev_metrics.select_skills(db, limit=1, seed=17)
+        repeated_sample = jev_metrics.select_skills(db, limit=1, seed=17)
+
+    assert [skill["file_sha"] for skill in all_skills] == sorted(representatives)
+    assert all(
+        skill["text"] == representatives[skill["file_sha"]]
+        for skill in all_skills
+    )
+    assert first_sample == repeated_sample
+    assert len(first_sample) == 1
+    assert first_sample[0]["file_sha"] in representatives
+    assert first_sample[0]["inferred_language"] == "unknown_short"
+
+
+def test_jev_payload_and_response_use_normalized_rubric_scores():
+    payload = jev_metrics.request_payload("skill text")
+    assert payload["model"] == "typesafe/jev-1.13"
+    assert payload["state"] == "skill text"
+    assert set(payload["questions"]) == set(jev_metrics.RUBRICS)
+    assert all(
+        question["type"] == "score" for question in payload["questions"].values()
+    )
+
+    answers = {
+        name: {
+            "type": "score",
+            "score": 2,
+            "confidence": 0.8,
+            "probabilities": {"0": 0, "1": 0, "2": 1, "3": 0, "4": 0},
+        }
+        for name in jev_metrics.RUBRICS
+    }
+    result = jev_metrics.parse_result(
+        "a" * 40,
+        "en",
+        {
+            "model": "typesafe/jev-1.13",
+            "answers": answers,
+            "usage": {"input_tokens": 50, "output_tokens": 20},
+            "task_id": "task-1",
+            "consumed": "0.001",
+        },
+    )
+
+    assert set(result) == set(jev_metrics.CSV_FIELDS)
+    assert result["activation_clarity_score_0_1"] == 0.5
+    assert result["activation_clarity_position_0_4"] == 2
+    assert result["activation_clarity_confidence"] == 0.8
+    assert result["request_id"] == "task-1"
+    assert result["provider"] is None
+    assert result["cost"] == "0.001"
+
+
+def test_jev_request_uses_defapi_and_parses_typed_reply(monkeypatch):
+    answers = {
+        name: {
+            "type": "score",
+            "score": 2,
+            "confidence": 0.8,
+            "probabilities": {"0": 0, "1": 0, "2": 1, "3": 0, "4": 0},
+        }
+        for name in jev_metrics.RUBRICS
+    }
+    reply = {
+        "model": "typesafe/jev-1.13",
+        "answers": answers,
+        "usage": {"input_tokens": 50, "output_tokens": 20},
+        "task_id": "task-2",
+    }
+    requests = []
+
+    def fake_urlopen(request, timeout):
+        requests.append((request, timeout))
+        return io.BytesIO(json.dumps(reply).encode("utf-8"))
+
+    monkeypatch.setattr(jev_metrics, "urlopen", fake_urlopen)
+    result = jev_metrics.call_jev("skill text", "test-key")
+
+    request, timeout = requests[0]
+    assert request.full_url == "https://api.defapi.org/api/v1/decisions"
+    assert request.get_header("Authorization") == "Bearer test-key"
+    assert request.get_header("Accept") == "application/json"
+    assert timeout == jev_metrics.REQUEST_TIMEOUT
+    assert json.loads(request.data)["state"] == "skill text"
+    assert result["task_id"] == "task-2"
+
+
+def test_jev_request_surfaces_defapi_error_message(monkeypatch):
+    def fake_urlopen(request, timeout):
+        raise HTTPError(
+            jev_metrics.API_URL,
+            401,
+            "Unauthorized",
+            None,
+            io.BytesIO(b'{"error":{"message":"Invalid API key"}}'),
+        )
+
+    monkeypatch.setattr(jev_metrics, "urlopen", fake_urlopen)
+    with pytest.raises(
+        RuntimeError, match="Defapi returned HTTP 401:.*Invalid API key"
+    ):
+        jev_metrics.call_jev("skill text", "test-key")
+
+
+def test_jev_resume_upgrades_header_only_legacy_csv(tmp_path):
+    csv_path = tmp_path / "jev_metrics.csv"
+    with csv_path.open("w", encoding="utf-8", newline="") as stream:
+        csv.DictWriter(
+            stream, fieldnames=jev_metrics.LEGACY_CSV_FIELDS
+        ).writeheader()
+
+    assert jev_metrics.read_completed(csv_path, set()) == set()
+
+    with csv_path.open(encoding="utf-8", newline="") as stream:
+        assert tuple(csv.DictReader(stream).fieldnames) == jev_metrics.CSV_FIELDS
+
+
+def test_jev_resume_rejects_nonempty_legacy_csv(tmp_path):
+    csv_path = tmp_path / "jev_metrics.csv"
+    with csv_path.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(
+            stream, fieldnames=jev_metrics.LEGACY_CSV_FIELDS
+        )
+        writer.writeheader()
+        writer.writerow(
+            {field: "legacy" for field in jev_metrics.LEGACY_CSV_FIELDS}
+        )
+
+    with pytest.raises(ValueError, match="legacy rows"):
+        jev_metrics.read_completed(csv_path, set())
+
+
+def test_jev_run_persists_results_without_saving_skill_text(tmp_path, monkeypatch):
+    answers = {
+        name: {
+            "type": "score",
+            "score": 2,
+            "confidence": 0.8,
+            "probabilities": {"0": 0, "1": 0, "2": 1, "3": 0, "4": 0},
+        }
+        for name in jev_metrics.RUBRICS
+    }
+    response = {
+        "model": "typesafe/jev-1.13",
+        "answers": answers,
+        "usage": {"input_tokens": 50, "output_tokens": 20},
+        "task_id": "task-3",
+    }
+    calls = []
+
+    def fake_call(text, api_key):
+        calls.append(text)
+        return response
+
+    monkeypatch.setattr(jev_metrics, "call_jev", fake_call)
+    output_dir = tmp_path / "jev"
+    skills = [
+        {
+            "file_sha": "b" * 40,
+            "inferred_language": "en",
+            "text": "not for output",
+        }
+    ]
+    configuration = {"selected_count": 1, "rubric_version": jev_metrics.RUBRIC_VERSION}
+
+    csv_path, metadata_path = jev_metrics.run_batch(
+        output_dir, skills, configuration, "test-key"
+    )
+    csv_text = csv_path.read_text(encoding="utf-8")
+    metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+    assert "not for output" not in csv_text
+    assert metadata["status"] == "complete"
+    assert metadata["completed_count"] == 1
+    assert calls == ["not for output"]
+
+    jev_metrics.run_batch(
+        output_dir, skills, configuration, "test-key", resume=True
+    )
+    assert calls == ["not for output"]
 
 
 def test_acquire_validates_download_and_rejects_corruption(
