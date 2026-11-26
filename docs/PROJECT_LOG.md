@@ -29,6 +29,15 @@
 
 - 2026-11-24 follow-up: linked the verified project URL in README and PLAN. No issues were added, and no commit or push was made.
 
+## 2026-11-24 · Phase 1 basic metrics export
+
+- Added a command that exports one row per distinct content hash with verified document-size measures and observed occurrence and repository counts. The CSV excludes source text; a JSON sidecar records the sample revision, checksum, unit, and definitions. See [DATA_PROVENANCE.md](DATA_PROVENANCE.md).
+- Workspace diagnostics reported no code errors. The focused pytest suite and Ruff checks could not run because Python and uv were unavailable; the pinned database is also absent from this workspace, so the export was not generated.
+
+## 2026-11-24 · Phase 1 Jev pilot setup
+
+- Added a provisional Defapi Decisions API pipeline that selects up to 25 distinct hashes from the pinned sample by default, asks Jev for activation clarity, instruction actionability, and prose readability scores, and writes score-only CSV output with run metadata. A `--send` flag is required for external requests; the Defapi API key is read from the environment, and interrupted runs can resume. Rubric definitions and run instructions are in [DATA_PROVENANCE.md](DATA_PROVENANCE.md) and [METRIC_FEASIBILITY.md](METRIC_FEASIBILITY.md).
+- The project user approved using the full pinned public-skill sample as the pilot selection frame, so the per-hash allowlist was removed. The default 25-hash sample and explicit `--send` requirement remain; full-sample submission requires `--all --send`. The provider was corrected from OpenRouter to Defapi after the user clarified their account. A Defapi response was received, but local CSV persistence failed because two row fields were absent from the CSV schema; the fix adds those fields and supports resuming its header-only output. Added synthetic tests for full-sample selection, Defapi request schema, score normalization, response parsing, CSV schema alignment, and resumable output. Workspace diagnostics found no code errors, but automated tests were not run in this session.
 ## Issue 4 traditional metrics
 
 Delivered the descriptive pilot and sample-scale pipeline on the Issue 4 branch.

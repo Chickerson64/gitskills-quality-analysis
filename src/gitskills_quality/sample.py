@@ -23,6 +23,10 @@ URL = (
 )
 
 
+def git_blob_sha(content):
+    return hashlib.sha1(f"blob {len(content)}\0".encode("ascii") + content).hexdigest()
+
+
 def verify_file(path, size, sha256):
     if path.stat().st_size != size:
         raise ValueError(f"{path}: expected {size} bytes")
