@@ -1,0 +1,18 @@
+{
+  "revision": "fff3df93beeee51a5444450891751f143e38da3e",
+  "database_sha256": "683888c923a51952fb66f83f21351ed5bf1127ddddf380e517592ae27c367658",
+  "api_endpoint": "https://api.defapi.org/api/v1/decisions",
+  "model_requested": "typesafe/jev-1.13",
+  "rubric_version": "quality-pilot-2026-11-25-v1",
+  "rubric_sha256": "ae5047b465a936a7e6ec45f3188827af338166e8d3be3f3b43dcc6099e9940e1",
+  "selected_hashes_sha256": "7402f01a571daf3e4852638d445f86133e09b73c5141f87d15ee427930874db5",
+  "selected_count": 13000,
+  "limit": "all",
+  "seed": 17,
+  "status": "complete",
+  "completed_count": 13000,
+  "started_at_utc": "2026-11-26T03:54:20.608920+00:00",
+  "raw_skill_text_sent_to_api": true,
+  "raw_skill_text_saved_locally": false,
+  "completed_at_utc": "2026-11-26T05:10:25.451554+00:00"
+}
