@@ -31,6 +31,34 @@ uv run --locked pytest
 
 To retrieve and profile the sample, follow the [acquisition commands](docs/DATA_PROVENANCE.md). Raw data and generated outputs stay in ignored `data/` and `outputs/` directories.
 
+## Exploratory count-regression pilot
+
+The [model command](src/gitskills_quality/model.py) compares a random-forest
+regressor with a training-set median baseline for observed `copy_count` and
+`repository_count`. It uses one row per distinct hash, content size/line/body
+measures, and—when supplied—front-matter validity and the three provisional
+Jev scores. Run the traditional-metrics exporter first to include
+front-matter validity:
+
+```sh
+PYTHONPATH=src uv run --locked python -m gitskills_quality.traditional --output-dir outputs/phase1/traditional
+PYTHONPATH=src uv run --locked python -m gitskills_quality.model \
+  --traditional-csv outputs/phase1/traditional/blob_predictors.csv \
+  --jev-csv outputs/phase1/jev-defapi-full/jev_metrics.csv \
+  --output-dir outputs/model
+```
+
+The optional inputs may be omitted. Results are written to `model_metrics.json`
+and `test_predictions.csv`; the JSON records input checksums, features, split,
+model settings, and held-out MAE, RMSE, and R². The default random hash-level
+holdout is exploratory, not team-approved. It prevents the same exact hash
+from appearing in both partitions, but repositories and related skills can
+still overlap. Counts are snapshot reuse proxies, not quality labels or
+time-ordered forecasts. Retrospective path age and touch counts are excluded
+because history is incomplete and not consistently anchored before the
+outcomes. See [metric feasibility](docs/METRIC_FEASIBILITY.md) and
+[decisions](docs/DECISIONS.md) for pending research approvals.
+
 ## Project context
 
 [INTENT.md](INTENT.md) and [SPEC.md](SPEC.md) define the research questions and requirements. [PLAN.md](PLAN.md) tracks phases. [AGENTS.md](AGENTS.md) and [CONTRIBUTING.md](CONTRIBUTING.md) describe repository work. Technical evidence is kept in [docs/](docs/), including the data dictionary, feasibility records, decisions, source register, and project, experiment, and AI usage logs. The academic report is written by the team.
