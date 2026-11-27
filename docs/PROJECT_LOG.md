@@ -62,3 +62,10 @@ for milestone outputs, interpretation and the Codex resume procedure.
 
 The team finalized the 3,743-repository scope. The [Mac migration runbook](ISSUE3_MAC_MIGRATION.md)
 is ready for cutover after the implementation is published.
+
+## 2026-11-27 · Regression datasets
+
+Published a central dataset handoff for Leo with the Issue #4 predictors,
+reuse outcomes and history, plus the final Issue #3 comparison tables.
+Verified source equality, row counts and join keys. The Issue #7 pilot did
+not produce a predictor CSV. [Dataset inventory](../datasets/README.md).

@@ -1,0 +1,16 @@
+location_class,representative,status,n,stratum_total
+canonical,0,not_collected,603,603
+canonical,1,endpoints_by_discovery,1677,1762
+canonical,1,first_after_discovery,15,1762
+canonical,1,last_after_discovery,63,1762
+canonical,1,not_collected,7,1762
+other,0,not_collected,8717,8717
+other,1,endpoints_by_discovery,422,3822
+other,1,first_after_discovery,3,3822
+other,1,last_after_discovery,17,3822
+other,1,not_collected,3380,3822
+skills-dir,0,not_collected,7466,7466
+skills-dir,1,endpoints_by_discovery,761,7416
+skills-dir,1,first_after_discovery,11,7416
+skills-dir,1,last_after_discovery,41,7416
+skills-dir,1,not_collected,6603,7416
