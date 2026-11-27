@@ -84,3 +84,8 @@ the six rubrics, response validation, output persistence, and resume behavior.
 No skill text was sent to the API during implementation or validation. The new
 dimensions remain exploratory pending team review; commands are documented in
 [DATA_PROVENANCE.md](DATA_PROVENANCE.md).
+
+## 2026-11-27 · Regression dataset handoff
+
+Codex organized existing derived CSVs and verified source equality and join
+keys without regenerating acquisition or analysis outputs.
