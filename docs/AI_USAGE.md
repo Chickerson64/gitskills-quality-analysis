@@ -84,6 +84,7 @@ the six rubrics, response validation, output persistence, and resume behavior.
 No skill text was sent to the API during implementation or validation. The new
 dimensions remain exploratory pending team review; commands are documented in
 [DATA_PROVENANCE.md](DATA_PROVENANCE.md).
+
 ## 2026-11-25 · Exploratory modeling implementation
 
 Copilot SDK added the count-regression script, its synthetic test, the
@@ -104,3 +105,16 @@ Repeat model outputs were byte-identical after setting the forest to serial
 execution. No new Jev API calls or skill-text submissions were made. The
 held-out comparison and limitations are recorded in
 [EXPERIMENT_LOG.md](EXPERIMENT_LOG.md).
+
+## 2026-11-27 · Regression dataset handoff
+
+Codex organized existing derived CSVs and verified source equality and join
+keys without regenerating acquisition or analysis outputs.
+
+## 2026-11-29 · PR #15 integration
+
+Codex reviewed the regression changes, merged current main into the PR branch,
+and retained both contributions to this log. It updated the README command to
+use the centralized traditional predictors, checked the 13,000-hash joins and
+reuse counts, and ran the locked tests and Ruff checks. The model source and
+checked-in datasets and exports matched their respective parent commits.

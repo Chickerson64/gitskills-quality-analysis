@@ -143,3 +143,17 @@ the random hash split can leave related skills or repositories in both sets.
 No new Jev API requests were made for this model run.
 A second run with the same inputs produced byte-identical metrics JSON and
 prediction CSV.
+
+## 2026-11-29 · PR #15 integration check
+
+Verified the regression head `b1cdf33` integrated with main `3f255c4`.
+Ran the README model command with `uv run --locked --no-sync` after
+`uv sync --locked`, using a fresh temporary output directory. The three
+original skill and Jev inputs matched the checksums recorded above. The
+centralized `datasets/skills/blob_predictors.csv` input had SHA-256
+`38d1025848903d859c1260f797f47c6eb6f756e904c7088d23c1afa3e3f9e62c`.
+All 13,000 hashes joined one-to-one across the model inputs and centralized
+reuse outcomes. Shared size and line measures and both modeled reuse counts
+agreed. The CLI produced 2,600 held-out predictions per target and included
+front-matter validity. Outputs stayed in the temporary directory and no new
+Jev API requests were made. The full locked pytest suite passed all 32 tests.
