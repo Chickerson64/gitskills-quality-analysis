@@ -1,0 +1,384 @@
+{
+  "status": "exploratory; not a team-approved research analysis",
+  "hypothesis": "Investigate whether repository popularity explains skill reuse (copy count) better than traditional or NLP skill characteristics",
+  "unit": "one row per distinct file_sha with earliest observed repository metadata",
+  "inputs": {
+    "skills_csv": {
+      "path": "outputs/phase1/skill_metrics.csv",
+      "sha256": "4f21e5d53514bb98bef51acd0495bc6e9c10e500c2af9ace79b2b886b7f38568",
+      "rows": 13000
+    },
+    "traditional_csv": {
+      "path": "datasets/skills/blob_predictors.csv",
+      "sha256": "38d1025848903d859c1260f797f47c6eb6f756e904c7088d23c1afa3e3f9e62c",
+      "rows": 13000
+    },
+    "jev_csv": {
+      "path": "outputs/phase1/jev-defapi-full/jev_metrics.csv",
+      "sha256": "75a11ebd80119eae434d405367618cb63d3c9da27046b031bcc6dc14a0411b6b",
+      "rows": 13000
+    },
+    "jev_quality_csv": {
+      "path": "outputs/phase1/jev-quality-full/jev_quality_metrics.csv",
+      "sha256": "5de4cf998a5c67c84335f2b9b62e7c695f5b1fc459254dd091113f5305596d7d",
+      "rows": 13000
+    },
+    "database": {
+      "path": "data/agent_skills_sample.db",
+      "sha256": "683888c923a51952fb66f83f21351ed5bf1127ddddf380e517592ae27c367658",
+      "earliest_rule": "min discovered_at, then repo_full_name, then path"
+    },
+    "eligible_hashes": 12957,
+    "excluded_incomplete_repository_metadata": 43,
+    "distinct_earliest_repositories": 7743
+  },
+  "split": {
+    "method": "GroupShuffleSplit on earliest_repo",
+    "seed": 17,
+    "test_fraction": 0.2,
+    "training_hashes": 10709,
+    "test_hashes": 2248,
+    "training_earliest_repos": 6194,
+    "test_earliest_repos": 1549,
+    "shared_earliest_repos": 0
+  },
+  "feature_groups": {
+    "A": {
+      "label": "Traditional skill metrics",
+      "numeric": [
+        "file_bytes",
+        "characters",
+        "physical_lines",
+        "nonblank_lines",
+        "body_chars",
+        "frontmatter_valid"
+      ],
+      "categorical": []
+    },
+    "B": {
+      "label": "NLP metrics",
+      "numeric": [
+        "activation_clarity_score_0_1",
+        "instruction_actionability_score_0_1",
+        "prose_readability_score_0_1",
+        "failure_recovery_score_0_1",
+        "safety_boundaries_score_0_1",
+        "state_repeatability_score_0_1",
+        "navigability_score_0_1",
+        "cohesion_score_0_1",
+        "modularity_composability_score_0_1"
+      ],
+      "categorical": [
+        "inferred_language"
+      ]
+    },
+    "C": {
+      "label": "Traditional + NLP metrics",
+      "numeric": [
+        "file_bytes",
+        "characters",
+        "physical_lines",
+        "nonblank_lines",
+        "body_chars",
+        "frontmatter_valid",
+        "activation_clarity_score_0_1",
+        "instruction_actionability_score_0_1",
+        "prose_readability_score_0_1",
+        "failure_recovery_score_0_1",
+        "safety_boundaries_score_0_1",
+        "state_repeatability_score_0_1",
+        "navigability_score_0_1",
+        "cohesion_score_0_1",
+        "modularity_composability_score_0_1"
+      ],
+      "categorical": [
+        "inferred_language"
+      ]
+    },
+    "D": {
+      "label": "GitHub stars only",
+      "numeric": [
+        "stars"
+      ],
+      "categorical": []
+    },
+    "E": {
+      "label": "GitHub forks only",
+      "numeric": [
+        "forks"
+      ],
+      "categorical": []
+    },
+    "F": {
+      "label": "GitHub stars + forks",
+      "numeric": [
+        "stars",
+        "forks"
+      ],
+      "categorical": []
+    },
+    "G": {
+      "label": "Repository metadata",
+      "numeric": [
+        "stars",
+        "forks",
+        "repo_age_days"
+      ],
+      "categorical": [
+        "repo_language",
+        "repo_license"
+      ]
+    },
+    "H": {
+      "label": "All skill and repository features",
+      "numeric": [
+        "file_bytes",
+        "characters",
+        "physical_lines",
+        "nonblank_lines",
+        "body_chars",
+        "frontmatter_valid",
+        "activation_clarity_score_0_1",
+        "instruction_actionability_score_0_1",
+        "prose_readability_score_0_1",
+        "failure_recovery_score_0_1",
+        "safety_boundaries_score_0_1",
+        "state_repeatability_score_0_1",
+        "navigability_score_0_1",
+        "cohesion_score_0_1",
+        "modularity_composability_score_0_1",
+        "stars",
+        "forks",
+        "repo_age_days"
+      ],
+      "categorical": [
+        "inferred_language",
+        "repo_language",
+        "repo_license"
+      ]
+    }
+  },
+  "models": [
+    "DummyRegressor",
+    "LinearRegression",
+    "Ridge",
+    "RandomForest",
+    "GradientBoosting"
+  ],
+  "target_transforms": [
+    "raw",
+    "log1p"
+  ],
+  "metrics_scale": "original copy_count",
+  "summary": {
+    "raw": {
+      "best_mae": {
+        "feature_group": "G",
+        "model": "Ridge",
+        "mae": 1.9831814752009145,
+        "rmse": 7.2181983377874825,
+        "r2": 0.0024489464713963738
+      },
+      "best_r2": {
+        "feature_group": "H",
+        "model": "Ridge",
+        "mae": 2.0208095001195234,
+        "rmse": 7.1775342602673255,
+        "r2": 0.013656793758965668
+      },
+      "best_mae_by_group": {
+        "A": {
+          "model": "Ridge",
+          "mae": 2.0702522605678166,
+          "rmse": 7.211241959575894,
+          "r2": 0.004370755285902472
+        },
+        "B": {
+          "model": "Ridge",
+          "mae": 2.1311999774542008,
+          "rmse": 7.221556529408647,
+          "r2": 0.0015205300711780279
+        },
+        "C": {
+          "model": "GradientBoosting",
+          "mae": 2.0559862359011634,
+          "rmse": 7.2783167707561764,
+          "r2": -0.014236920375447326
+        },
+        "D": {
+          "model": "LinearRegression",
+          "mae": 2.0991067682665583,
+          "rmse": 7.2276684665209965,
+          "r2": -0.00017030380322480276
+        },
+        "E": {
+          "model": "LinearRegression",
+          "mae": 2.100410680908374,
+          "rmse": 7.22809897358928,
+          "r2": -0.00028945514802192207
+        },
+        "F": {
+          "model": "LinearRegression",
+          "mae": 2.0989225083900123,
+          "rmse": 7.227596904192756,
+          "r2": -0.00015049820157808647
+        },
+        "G": {
+          "model": "Ridge",
+          "mae": 1.9831814752009145,
+          "rmse": 7.2181983377874825,
+          "r2": 0.0024489464713963738
+        },
+        "H": {
+          "model": "GradientBoosting",
+          "mae": 2.0119344239285026,
+          "rmse": 7.269515018080303,
+          "r2": -0.01178534674684828
+        }
+      }
+    },
+    "log1p": {
+      "best_mae": {
+        "feature_group": "H",
+        "model": "GradientBoosting",
+        "mae": 1.541265572347466,
+        "rmse": 7.270975996334267,
+        "r2": -0.01219207124623689
+      },
+      "best_r2": {
+        "feature_group": "C",
+        "model": "RandomForest",
+        "mae": 1.6551587554546872,
+        "rmse": 7.2357569513346425,
+        "r2": -0.002410137861442063
+      },
+      "best_mae_by_group": {
+        "A": {
+          "model": "GradientBoosting",
+          "mae": 1.6067505312964359,
+          "rmse": 7.256403443815431,
+          "r2": -0.00813884899274342
+        },
+        "B": {
+          "model": "GradientBoosting",
+          "mae": 1.6242547974790806,
+          "rmse": 7.262217072533197,
+          "r2": -0.009754881734716836
+        },
+        "C": {
+          "model": "GradientBoosting",
+          "mae": 1.5944423815159277,
+          "rmse": 7.243680785718609,
+          "r2": -0.004606806737805336
+        },
+        "D": {
+          "model": "GradientBoosting",
+          "mae": 1.62810860750593,
+          "rmse": 7.288104915668094,
+          "r2": -0.016966720051545092
+        },
+        "E": {
+          "model": "LinearRegression",
+          "mae": 1.6363900845000605,
+          "rmse": 7.271986727669561,
+          "r2": -0.012473498485482626
+        },
+        "F": {
+          "model": "GradientBoosting",
+          "mae": 1.604626076903014,
+          "rmse": 7.288211771280763,
+          "r2": -0.016996541081791827
+        },
+        "G": {
+          "model": "GradientBoosting",
+          "mae": 1.5457299779952154,
+          "rmse": 7.288875790374779,
+          "r2": -0.017181863875938674
+        },
+        "H": {
+          "model": "GradientBoosting",
+          "mae": 1.541265572347466,
+          "rmse": 7.270975996334267,
+          "r2": -0.01219207124623689
+        }
+      }
+    }
+  },
+  "outputs": {
+    "results_csv": "outputs/popularity-regression/results.csv",
+    "correlations_csv": "outputs/popularity-regression/correlations.csv",
+    "standardized_coefficients_csv": "outputs/popularity-regression/standardized_coefficients.csv",
+    "permutation_importance_csv": "outputs/popularity-regression/permutation_importance.csv",
+    "analysis_frame_csv": "outputs/popularity-regression/analysis_frame.csv",
+    "figures": "outputs/popularity-regression/figures"
+  },
+  "limitations": [
+    "Copy count is a snapshot reuse proxy, not a quality label.",
+    "Repository stars and forks are contemporaneous sample metadata.",
+    "Earliest discovery selects one repository per skill; other copies are ignored for predictors.",
+    "GroupShuffleSplit on earliest_repo yields zero shared earliest repositories between train and test.",
+    "All-occurrence repository overlap remains: 386 repositories appear among both train and test skill occurrence sets (4.0% of train repos, 15.4% of test repos); 516/2248 test skills and 2809/10709 train skills touch a shared repository via any occurrence. Dependence across partitions is therefore not fully eliminated.",
+    "is_fork was constant zero among complete earliest repositories and was omitted as a predictor.",
+    "Median DummyRegressor often wins MAE on this skewed count distribution; compare RMSE and R2 as well.",
+    "Single holdout split; no cross-validation. Associations are exploratory pending team approval.",
+    "This remains an exploratory association pending team approval."
+  ],
+  "scikit_learn_version": "1.9.1",
+  "raw_skill_text_included": false,
+  "all_occurrence_repository_overlap": {
+    "definition": "Union of repo_full_name over all occurrence_history rows for hashes in each split partition",
+    "train_repos": 9673,
+    "test_repos": 2509,
+    "shared_repos": 386,
+    "fraction_of_train_repos_shared": 0.03990488989972087,
+    "fraction_of_test_repos_shared": 0.15384615384615385,
+    "train_skills_touching_shared_repos": 2809,
+    "test_skills_touching_shared_repos": 516,
+    "train_skills_with_any_repo_also_in_test": 2809,
+    "test_skills_with_any_repo_also_in_train": 516,
+    "implication": "Earliest-repo grouped split prevents shared earliest repositories, but many skills still co-occur with the opposite partition through non-earliest copied repositories."
+  },
+  "copy_count_distribution": {
+    "n": 12957,
+    "mean": 2.2928918731187773,
+    "median": 1.0,
+    "std": 6.405754167206553,
+    "min": 1,
+    "max": 188,
+    "pct_equal_1": 0.7400632862545342,
+    "p90": 4.0,
+    "p99": 19.44000000000051,
+    "top_counts": {
+      "1": 9589,
+      "2": 1370,
+      "3": 662,
+      "4": 322,
+      "5": 204,
+      "6": 142,
+      "7": 102,
+      "8": 88,
+      "9": 72,
+      "10": 71,
+      "11": 39,
+      "12": 37,
+      "13": 33,
+      "14": 31,
+      "15": 16
+    }
+  },
+  "tracked_artifacts": {
+    "directory": "docs/artifacts/popularity-regression/",
+    "includes": [
+      "results.csv",
+      "correlations.csv",
+      "permutation_importance.csv",
+      "standardized_coefficients.csv",
+      "overlap_stats.json",
+      "report.json",
+      "figures/"
+    ],
+    "omitted": [
+      "analysis_frame.csv (row-level table kept under ignored outputs/ only)"
+    ]
+  }
+}

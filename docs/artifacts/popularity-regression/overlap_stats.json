@@ -1,0 +1,53 @@
+{
+  "split": {
+    "method": "GroupShuffleSplit on earliest_repo",
+    "seed": 17,
+    "test_fraction": 0.2,
+    "training_hashes": 10709,
+    "test_hashes": 2248,
+    "earliest_repos_train": 6194,
+    "earliest_repos_test": 1549,
+    "earliest_repos_shared": 0
+  },
+  "all_occurrence_repositories": {
+    "definition": "Union of repo_full_name over all occurrence_history rows for hashes in each split partition",
+    "train_repos": 9673,
+    "test_repos": 2509,
+    "shared_repos": 386,
+    "fraction_of_train_repos_shared": 0.03990488989972087,
+    "fraction_of_test_repos_shared": 0.15384615384615385,
+    "train_skills_touching_shared_repos": 2809,
+    "test_skills_touching_shared_repos": 516,
+    "train_skills_with_any_repo_also_in_test": 2809,
+    "test_skills_with_any_repo_also_in_train": 516,
+    "implication": "Earliest-repo grouped split prevents shared earliest repositories, but many skills still co-occur with the opposite partition through non-earliest copied repositories."
+  },
+  "copy_count_distribution": {
+    "n": 12957,
+    "mean": 2.2928918731187773,
+    "median": 1.0,
+    "std": 6.405754167206553,
+    "min": 1,
+    "max": 188,
+    "pct_equal_1": 0.7400632862545342,
+    "p90": 4.0,
+    "p99": 19.44000000000051,
+    "top_counts": {
+      "1": 9589,
+      "2": 1370,
+      "3": 662,
+      "4": 322,
+      "5": 204,
+      "6": 142,
+      "7": 102,
+      "8": 88,
+      "9": 72,
+      "10": 71,
+      "11": 39,
+      "12": 37,
+      "13": 33,
+      "14": 31,
+      "15": 16
+    }
+  }
+}

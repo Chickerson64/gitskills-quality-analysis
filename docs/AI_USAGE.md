@@ -118,3 +118,20 @@ and retained both contributions to this log. It updated the README command to
 use the centralized traditional predictors, checked the 13,000-hash joins and
 reuse counts, and ran the locked tests and Ruff checks. The model source and
 checked-in datasets and exports matched their respective parent commits.
+
+## 2026-11-29 · Popularity regression pipeline
+
+Cursor Cloud agent implemented a separate exploratory copy-count regression
+comparing feature groups A–H (traditional, NLP, popularity, and combined
+repository metadata) without modifying Leo's existing model module or prior
+result paths. It acquired the pinned SQLite sample locally, selected earliest
+repositories with deterministic tie-breaks, used a repository-grouped holdout,
+wrote synthetic tests, generated consolidated CSV/figure outputs under
+`outputs/popularity-regression/`, and recorded the run in
+[EXPERIMENT_LOG.md](EXPERIMENT_LOG.md). No new scraping or model-API calls were
+made.
+
+After coordinator review of metrics, the same agent computed all-occurrence
+train/test repository overlap without rerunning models, preserved compact
+results under [`docs/artifacts/popularity-regression/`](artifacts/popularity-regression/),
+updated limitations, and opened a PR for review.

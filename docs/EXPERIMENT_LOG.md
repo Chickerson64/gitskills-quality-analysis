@@ -157,3 +157,69 @@ reuse outcomes. Shared size and line measures and both modeled reuse counts
 agreed. The CLI produced 2,600 held-out predictions per target and included
 front-matter validity. Outputs stayed in the temporary directory and no new
 Jev API requests were made. The full locked pytest suite passed all 32 tests.
+
+## 2026-11-29 · Popularity vs skill-feature copy-count regression
+
+Exploratory comparison of eight feature groups (A–H) predicting `copy_count`,
+asking whether repository popularity explains reuse better than traditional or
+NLP skill characteristics. Leo's `model.py` path and prior model outputs were
+left unchanged. Implementation lives in
+`src/gitskills_quality/popularity_regression.py` on branch
+`cursor/popularity-regression-8d94`.
+
+Inputs (no new scraping or API calls): pinned SQLite
+`data/agent_skills_sample.db` (SHA-256
+`683888c923a51952fb66f83f21351ed5bf1127ddddf380e517592ae27c367658`),
+`outputs/phase1/skill_metrics.csv`
+(`4f21e5d53514bb98bef51acd0495bc6e9c10e500c2af9ace79b2b886b7f38568`),
+`datasets/skills/blob_predictors.csv`
+(`38d1025848903d859c1260f797f47c6eb6f756e904c7088d23c1afa3e3f9e62c`),
+`outputs/phase1/jev-defapi-full/jev_metrics.csv`
+(`75a11ebd80119eae434d405367618cb63d3c9da27046b031bcc6dc14a0411b6b`),
+and `outputs/phase1/jev-quality-full/jev_quality_metrics.csv`
+(`5de4cf998a5c67c84335f2b9b62e7c695f5b1fc459254dd091113f5305596d7d`).
+
+Repository predictors use the earliest observed occurrence per `file_sha`
+(`discovered_at`, then `repo_full_name`, then `path`). Forty-three hashes with
+incomplete repository metadata were excluded, leaving 12,957 skills and 7,743
+distinct earliest repositories. `is_fork` was constant zero in that frame and
+was omitted as a predictor. The evaluation sample is shared across groups A–H.
+Split: `GroupShuffleSplit` on `earliest_repo`, seed 17, test fraction 0.2
+(10,709 / 2,248 hashes; 6,194 / 1,549 earliest repos; zero shared earliest
+repos). Targets: raw and `log1p` copy counts; MAE, RMSE, and R² always on the
+original count scale. Models: DummyRegressor (median), LinearRegression, Ridge,
+RandomForest, GradientBoosting.
+
+```sh
+PYTHONPATH=src uv run --locked python -m gitskills_quality.popularity_regression \
+  --skills-csv outputs/phase1/skill_metrics.csv \
+  --traditional-csv datasets/skills/blob_predictors.csv \
+  --jev-csv outputs/phase1/jev-defapi-full/jev_metrics.csv \
+  --jev-quality-csv outputs/phase1/jev-quality-full/jev_quality_metrics.csv \
+  --database data/agent_skills_sample.db \
+  --output-dir outputs/popularity-regression
+```
+
+Compact tracked artifacts are under
+[`docs/artifacts/popularity-regression/`](artifacts/popularity-regression/)
+(`results.csv`, `correlations.csv`, `standardized_coefficients.csv`,
+`permutation_importance.csv`, `overlap_stats.json`, `report.json`, and
+`figures/`). The multi-megabyte `analysis_frame.csv` stays under ignored
+`outputs/popularity-regression/` only, matching the Issue 4 artifact convention.
+
+Observed held-out pattern (objective summary, not a causal claim): median
+DummyRegressor had the lowest MAE on every group (1.3390) because copy counts
+are highly skewed (74.0% equal to 1; median 1; mean 2.29; max 188). Among
+non-dummy models on the raw target, group G (repository metadata) had the best
+MAE (Ridge 1.9832); stars/forks-only groups D–F were near zero R²; group H
+Ridge had the highest R² (0.0137). Pearson correlations of stars and forks with
+copy count were weak (0.013 and 0.011). Log1p training lowered MAE for tree
+models but did not produce positive R².
+
+All-occurrence repository overlap (post-hoc on the same split, no model
+rerun): earliest-repo groups do not overlap, but 386 repositories still appear
+in both partitions when all skill occurrences are considered (4.0% of 9,673
+train repos; 15.4% of 2,509 test repos). 516/2,248 test skills and 2,809/10,709
+train skills touch a shared repository. Partition dependence is therefore not
+fully eliminated. Details are in `overlap_stats.json` and `report.json`
+limitations. Full pytest: 34 passed; Ruff check passed.
