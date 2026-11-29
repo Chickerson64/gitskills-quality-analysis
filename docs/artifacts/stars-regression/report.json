@@ -1,0 +1,301 @@
+{
+  "status": "exploratory; not a team-approved research analysis",
+  "task": "repository star-count regression",
+  "unit": "one row per repository with mean-aggregated skill features",
+  "inputs": {
+    "skills_csv": {
+      "path": "outputs/phase1/skill_metrics.csv",
+      "sha256": "4f21e5d53514bb98bef51acd0495bc6e9c10e500c2af9ace79b2b886b7f38568",
+      "rows": 13000
+    },
+    "traditional_csv": {
+      "path": "datasets/skills/blob_predictors.csv",
+      "sha256": "38d1025848903d859c1260f797f47c6eb6f756e904c7088d23c1afa3e3f9e62c",
+      "rows": 13000
+    },
+    "jev_csv": {
+      "path": "outputs/phase1/jev-defapi-full/jev_metrics.csv",
+      "sha256": "75a11ebd80119eae434d405367618cb63d3c9da27046b031bcc6dc14a0411b6b",
+      "rows": 13000
+    },
+    "jev_quality_csv": {
+      "path": "outputs/phase1/jev-quality-full/jev_quality_metrics.csv",
+      "sha256": "5de4cf998a5c67c84335f2b9b62e7c695f5b1fc459254dd091113f5305596d7d",
+      "rows": 13000
+    },
+    "complete_skill_hashes": 13000,
+    "database": {
+      "path": "data/agent_skills_sample.db",
+      "sha256": "683888c923a51952fb66f83f21351ed5bf1127ddddf380e517592ae27c367658"
+    },
+    "aggregation": {
+      "unit": "one row per repository",
+      "skill_numeric": "mean over distinct file_sha values observed in the repository",
+      "inferred_language": "mode over distinct file_sha values; ties broken lexicographically",
+      "repo_age_days": "days from repository created_at to earliest skill discovered_at",
+      "excluded_predictors": [
+        "stars",
+        "forks",
+        "copy_count",
+        "repository_count",
+        "additional_occurrences",
+        "forks",
+        "pushed_at popularity proxies"
+      ]
+    },
+    "eligible_repositories": 11746,
+    "exclusions": {
+      "negative_repo_age": 58,
+      "incomplete_repo_metadata": 37
+    }
+  },
+  "split": {
+    "method": "random repository holdout",
+    "seed": 17,
+    "test_fraction": 0.2,
+    "training_repositories": 9396,
+    "test_repositories": 2350,
+    "shared_repositories": 0
+  },
+  "shared_skill_hashes": {
+    "train_skill_hashes": 10833,
+    "test_skill_hashes": 3321,
+    "shared_skill_hashes": 1204,
+    "fraction_of_train_hashes_shared": 0.11114188128865504,
+    "fraction_of_test_hashes_shared": 0.3625414031918097,
+    "implication": "Repositories are disjoint across the holdout, but identical skill content hashes can still appear in both partitions through copies."
+  },
+  "target_distribution": {
+    "n": 11746,
+    "mean": 235.29720756002044,
+    "median": 0.0,
+    "std": 3470.009509158876,
+    "min": 0.0,
+    "max": 196579.0,
+    "pct_zero": 0.542397411884897,
+    "p90": 24.0,
+    "p99": 2706.1499999999614
+  },
+  "feature_groups": {
+    "A": {
+      "label": "Traditional skill metrics",
+      "numeric": [
+        "file_bytes",
+        "characters",
+        "physical_lines",
+        "nonblank_lines",
+        "body_chars",
+        "frontmatter_valid"
+      ],
+      "categorical": []
+    },
+    "B": {
+      "label": "NLP metrics",
+      "numeric": [
+        "activation_clarity_score_0_1",
+        "instruction_actionability_score_0_1",
+        "prose_readability_score_0_1",
+        "failure_recovery_score_0_1",
+        "safety_boundaries_score_0_1",
+        "state_repeatability_score_0_1",
+        "navigability_score_0_1",
+        "cohesion_score_0_1",
+        "modularity_composability_score_0_1"
+      ],
+      "categorical": [
+        "inferred_language"
+      ]
+    },
+    "C": {
+      "label": "Traditional + NLP metrics",
+      "numeric": [
+        "file_bytes",
+        "characters",
+        "physical_lines",
+        "nonblank_lines",
+        "body_chars",
+        "frontmatter_valid",
+        "activation_clarity_score_0_1",
+        "instruction_actionability_score_0_1",
+        "prose_readability_score_0_1",
+        "failure_recovery_score_0_1",
+        "safety_boundaries_score_0_1",
+        "state_repeatability_score_0_1",
+        "navigability_score_0_1",
+        "cohesion_score_0_1",
+        "modularity_composability_score_0_1"
+      ],
+      "categorical": [
+        "inferred_language"
+      ]
+    },
+    "D": {
+      "label": "Skill metrics + non-popularity repository metadata",
+      "numeric": [
+        "file_bytes",
+        "characters",
+        "physical_lines",
+        "nonblank_lines",
+        "body_chars",
+        "frontmatter_valid",
+        "activation_clarity_score_0_1",
+        "instruction_actionability_score_0_1",
+        "prose_readability_score_0_1",
+        "failure_recovery_score_0_1",
+        "safety_boundaries_score_0_1",
+        "state_repeatability_score_0_1",
+        "navigability_score_0_1",
+        "cohesion_score_0_1",
+        "modularity_composability_score_0_1",
+        "repo_age_days",
+        "skill_hash_count",
+        "is_fork"
+      ],
+      "categorical": [
+        "inferred_language",
+        "repo_language",
+        "repo_license"
+      ]
+    }
+  },
+  "excluded_predictors": [
+    "stars",
+    "forks",
+    "copy_count",
+    "repository_count",
+    "additional_occurrences",
+    "forks"
+  ],
+  "models": [
+    "DummyRegressor",
+    "LinearRegression",
+    "Ridge",
+    "RandomForest",
+    "GradientBoosting"
+  ],
+  "target_transforms": [
+    "raw",
+    "log1p"
+  ],
+  "metrics_scale": "original stars",
+  "summary": {
+    "raw": {
+      "best_mae": {
+        "feature_group": "B",
+        "model": "GradientBoosting",
+        "mae": 389.78001783724204,
+        "rmse": 2267.769378048447,
+        "r2": -0.06472421360923297
+      },
+      "best_r2": {
+        "feature_group": "A",
+        "model": "Ridge",
+        "mae": 397.3297973051881,
+        "rmse": 2200.2711083979625,
+        "r2": -0.0022861973032386462
+      },
+      "best_mae_by_group": {
+        "A": {
+          "model": "GradientBoosting",
+          "mae": 391.7884612881556,
+          "rmse": 2330.2948100899853,
+          "r2": -0.12424533274922611
+        },
+        "B": {
+          "model": "GradientBoosting",
+          "mae": 389.78001783724204,
+          "rmse": 2267.769378048447,
+          "r2": -0.06472421360923297
+        },
+        "C": {
+          "model": "GradientBoosting",
+          "mae": 395.16318955452914,
+          "rmse": 2267.687894593001,
+          "r2": -0.06464770155274557
+        },
+        "D": {
+          "model": "GradientBoosting",
+          "mae": 425.08298733215935,
+          "rmse": 2798.9375984276858,
+          "r2": -0.6219064077966545
+        }
+      }
+    },
+    "log1p": {
+      "best_mae": {
+        "feature_group": "D",
+        "model": "GradientBoosting",
+        "mae": 171.80725285589637,
+        "rmse": 2203.507121445207,
+        "r2": -0.005236557644175743
+      },
+      "best_r2": {
+        "feature_group": "D",
+        "model": "RandomForest",
+        "mae": 172.05151627762046,
+        "rmse": 2203.406232954731,
+        "r2": -0.0051445094032787075
+      },
+      "best_mae_by_group": {
+        "A": {
+          "model": "Ridge",
+          "mae": 171.98935839976338,
+          "rmse": 2204.305153723802,
+          "r2": -0.005964811688892846
+        },
+        "B": {
+          "model": "GradientBoosting",
+          "mae": 171.986713491361,
+          "rmse": 2204.3073621868366,
+          "r2": -0.005966827414537468
+        },
+        "C": {
+          "model": "GradientBoosting",
+          "mae": 171.97928241483675,
+          "rmse": 2204.30077144232,
+          "r2": -0.005960811864661686
+        },
+        "D": {
+          "model": "GradientBoosting",
+          "mae": 171.80725285589637,
+          "rmse": 2203.507121445207,
+          "r2": -0.005236557644175743
+        }
+      }
+    }
+  },
+  "outputs": {
+    "results_csv": "outputs/stars-regression/results.csv",
+    "correlations_csv": "outputs/stars-regression/correlations.csv",
+    "permutation_importance_csv": "outputs/stars-regression/permutation_importance.csv",
+    "overlap_stats_json": "outputs/stars-regression/overlap_stats.json",
+    "repository_frame_csv": "outputs/stars-regression/repository_frame.csv",
+    "figures": "outputs/stars-regression/figures"
+  },
+  "limitations": [
+    "Stars are contemporaneous sample metadata, not a causal outcome of skill text.",
+    "Predictors exclude stars, forks, and other direct popularity indicators.",
+    "Skill features are mean-aggregated over distinct hashes observed in each repository.",
+    "Repositories are disjoint across the holdout, but shared skill hashes can still cross partitions.",
+    "Shared skill hashes: 1204 (36.3% of test hashes).",
+    "Single holdout split; no cross-validation or hyperparameter search.",
+    "This remains an exploratory association pending team approval."
+  ],
+  "scikit_learn_version": "1.9.1",
+  "raw_skill_text_included": false,
+  "previous_experiments_unchanged": true,
+  "tracked_artifacts": {
+    "directory": "docs/artifacts/stars-regression/",
+    "includes": [
+      "results.csv",
+      "correlations.csv",
+      "permutation_importance.csv",
+      "overlap_stats.json",
+      "report.json",
+      "figures/"
+    ],
+    "omitted": [
+      "repository_frame.csv (row-level table kept under ignored outputs/ only)"
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "split": {
+    "method": "random repository holdout",
+    "seed": 17,
+    "test_fraction": 0.2,
+    "training_repositories": 9396,
+    "test_repositories": 2350,
+    "shared_repositories": 0
+  },
+  "shared_skill_hashes": {
+    "train_skill_hashes": 10833,
+    "test_skill_hashes": 3321,
+    "shared_skill_hashes": 1204,
+    "fraction_of_train_hashes_shared": 0.11114188128865504,
+    "fraction_of_test_hashes_shared": 0.3625414031918097,
+    "implication": "Repositories are disjoint across the holdout, but identical skill content hashes can still appear in both partitions through copies."
+  }
+}

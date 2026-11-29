@@ -144,4 +144,18 @@ groups A–H, and grouped holdout. It wrote synthetic tests, produced metrics an
 figures under `outputs/popularity-classification/`, preserved compact artifacts
 in [`docs/artifacts/popularity-classification/`](artifacts/popularity-classification/),
 and updated [EXPERIMENT_LOG.md](EXPERIMENT_LOG.md). Prior regression outputs were
-not modified. Commit deferred pending coordinator review of findings.
+not modified. After review, the classification results were committed and pushed
+to PR #16.
+
+## 2026-11-29 · Repository star-count regression
+
+Cursor Cloud agent implemented a separate repository-level stars regression
+from aggregated skill features and non-popularity metadata, excluding stars and
+forks as predictors. It added synthetic tests, generated metrics/figures under
+`outputs/stars-regression/`, preserved compact artifacts in
+[`docs/artifacts/stars-regression/`](artifacts/stars-regression/), and updated
+[EXPERIMENT_LOG.md](EXPERIMENT_LOG.md). Previous copy-count experiments were not
+modified. After approval, stars artifacts and a verified
+[RESEARCH_RESULTS.md](RESEARCH_RESULTS.md) handoff were committed to PR #16.
+Source-comparison median paired differences in the handoff were corrected from
+the 100-repository checkpoint to the full 2,873-pair acquisition frame.

@@ -254,3 +254,34 @@ on balanced accuracy (~0.56) despite high raw accuracy from majority-class
 bias. All-occurrence repository overlap matches the regression split (386
 shared repos). Tracked artifacts:
 [`docs/artifacts/popularity-classification/`](artifacts/popularity-classification/).
+
+## 2026-11-29 · Repository star-count regression
+
+Separate exploratory experiment predicting GitHub `stars` at repository level
+from aggregated skill features and non-popularity repository metadata. One row
+per repository; skill numerics are means over distinct `file_sha` values in the
+repository; `inferred_language` uses a deterministic mode. Predictors exclude
+stars, forks, and other direct popularity indicators. Models: DummyRegressor,
+LinearRegression, Ridge, RandomForest, GradientBoosting; targets raw and
+`log1p`; metrics on the original star scale. Holdout: random repository split
+(seed 17, 20% test) with zero shared repositories. Prior copy-count regression
+and classification artifacts were left unchanged.
+
+```sh
+PYTHONPATH=src uv run --locked python -m gitskills_quality.stars_regression \
+  --skills-csv outputs/phase1/skill_metrics.csv \
+  --traditional-csv datasets/skills/blob_predictors.csv \
+  --jev-csv outputs/phase1/jev-defapi-full/jev_metrics.csv \
+  --jev-quality-csv outputs/phase1/jev-quality-full/jev_quality_metrics.csv \
+  --database data/agent_skills_sample.db \
+  --output-dir outputs/stars-regression
+```
+
+Eligible repositories: 11,746 (58 negative age and 37 incomplete metadata
+excluded). Stars are highly skewed (54.2% zero; median 0; mean 235; max
+196,579). Dummy median MAE = 171.6 on every raw group and beats all non-dummy
+raw models. Log1p training brings non-dummy MAE near the dummy (~171.8–172.0)
+with R² still ≈ 0. Shared skill hashes across partitions: 1,204 (11.1% of train
+hashes; 36.3% of test hashes). Strongest correlation with stars among included
+predictors is `repo_age_days` (Pearson 0.112; Spearman 0.267). Tracked artifacts:
+[`docs/artifacts/stars-regression/`](artifacts/stars-regression/).
