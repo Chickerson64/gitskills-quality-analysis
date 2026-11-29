@@ -1,0 +1,327 @@
+{
+  "status": "exploratory; not a team-approved research analysis",
+  "task": "binary reuse classification (copy_count > 1)",
+  "label_definition": {
+    "0": "copy_count = 1",
+    "1": "copy_count > 1"
+  },
+  "unit": "one row per distinct file_sha with earliest observed repository metadata",
+  "inputs": {
+    "skills_csv": {
+      "path": "outputs/phase1/skill_metrics.csv",
+      "sha256": "4f21e5d53514bb98bef51acd0495bc6e9c10e500c2af9ace79b2b886b7f38568",
+      "rows": 13000
+    },
+    "traditional_csv": {
+      "path": "datasets/skills/blob_predictors.csv",
+      "sha256": "38d1025848903d859c1260f797f47c6eb6f756e904c7088d23c1afa3e3f9e62c",
+      "rows": 13000
+    },
+    "jev_csv": {
+      "path": "outputs/phase1/jev-defapi-full/jev_metrics.csv",
+      "sha256": "75a11ebd80119eae434d405367618cb63d3c9da27046b031bcc6dc14a0411b6b",
+      "rows": 13000
+    },
+    "jev_quality_csv": {
+      "path": "outputs/phase1/jev-quality-full/jev_quality_metrics.csv",
+      "sha256": "5de4cf998a5c67c84335f2b9b62e7c695f5b1fc459254dd091113f5305596d7d",
+      "rows": 13000
+    },
+    "database": {
+      "path": "data/agent_skills_sample.db",
+      "sha256": "683888c923a51952fb66f83f21351ed5bf1127ddddf380e517592ae27c367658",
+      "earliest_rule": "min discovered_at, then repo_full_name, then path"
+    },
+    "eligible_hashes": 12957,
+    "excluded_incomplete_repository_metadata": 43,
+    "distinct_earliest_repositories": 7743
+  },
+  "split": {
+    "method": "GroupShuffleSplit on earliest_repo",
+    "seed": 17,
+    "test_fraction": 0.2,
+    "training_hashes": 10709,
+    "test_hashes": 2248,
+    "training_earliest_repos": 6194,
+    "test_earliest_repos": 1549,
+    "shared_earliest_repos": 0,
+    "comparable_to": "popularity_regression"
+  },
+  "class_balance": {
+    "eligible_hashes": 12957,
+    "positive_count": 3368,
+    "negative_count": 9589,
+    "positive_rate": 0.2599367137454658,
+    "imbalance_handling": [
+      "DummyClassifier most_frequent baseline",
+      "LogisticRegression class_weight=balanced",
+      "RandomForest class_weight=balanced",
+      "GradientBoosting inverse-frequency sample_weight",
+      "Report balanced accuracy, F1, ROC-AUC, and PR-AUC"
+    ]
+  },
+  "all_occurrence_repository_overlap": {
+    "definition": "Union of repo_full_name over all artifact occurrences for hashes in each split partition",
+    "train_repos": 9673,
+    "test_repos": 2509,
+    "shared_repos": 386,
+    "fraction_of_train_repos_shared": 0.03990488989972087,
+    "fraction_of_test_repos_shared": 0.15384615384615385,
+    "train_skills_touching_shared_repos": 2809,
+    "test_skills_touching_shared_repos": 516,
+    "train_skills_with_any_repo_also_in_test": 2809,
+    "test_skills_with_any_repo_also_in_train": 516,
+    "implication": "Earliest-repo grouped split prevents shared earliest repositories, but skills can still co-occur with the opposite partition through non-earliest copied repositories."
+  },
+  "feature_groups": {
+    "A": {
+      "label": "Traditional skill metrics",
+      "numeric": [
+        "file_bytes",
+        "characters",
+        "physical_lines",
+        "nonblank_lines",
+        "body_chars",
+        "frontmatter_valid"
+      ],
+      "categorical": []
+    },
+    "B": {
+      "label": "NLP metrics",
+      "numeric": [
+        "activation_clarity_score_0_1",
+        "instruction_actionability_score_0_1",
+        "prose_readability_score_0_1",
+        "failure_recovery_score_0_1",
+        "safety_boundaries_score_0_1",
+        "state_repeatability_score_0_1",
+        "navigability_score_0_1",
+        "cohesion_score_0_1",
+        "modularity_composability_score_0_1"
+      ],
+      "categorical": [
+        "inferred_language"
+      ]
+    },
+    "C": {
+      "label": "Traditional + NLP metrics",
+      "numeric": [
+        "file_bytes",
+        "characters",
+        "physical_lines",
+        "nonblank_lines",
+        "body_chars",
+        "frontmatter_valid",
+        "activation_clarity_score_0_1",
+        "instruction_actionability_score_0_1",
+        "prose_readability_score_0_1",
+        "failure_recovery_score_0_1",
+        "safety_boundaries_score_0_1",
+        "state_repeatability_score_0_1",
+        "navigability_score_0_1",
+        "cohesion_score_0_1",
+        "modularity_composability_score_0_1"
+      ],
+      "categorical": [
+        "inferred_language"
+      ]
+    },
+    "D": {
+      "label": "GitHub stars only",
+      "numeric": [
+        "stars"
+      ],
+      "categorical": []
+    },
+    "E": {
+      "label": "GitHub forks only",
+      "numeric": [
+        "forks"
+      ],
+      "categorical": []
+    },
+    "F": {
+      "label": "GitHub stars + forks",
+      "numeric": [
+        "stars",
+        "forks"
+      ],
+      "categorical": []
+    },
+    "G": {
+      "label": "Repository metadata",
+      "numeric": [
+        "stars",
+        "forks",
+        "repo_age_days"
+      ],
+      "categorical": [
+        "repo_language",
+        "repo_license"
+      ]
+    },
+    "H": {
+      "label": "All skill and repository features",
+      "numeric": [
+        "file_bytes",
+        "characters",
+        "physical_lines",
+        "nonblank_lines",
+        "body_chars",
+        "frontmatter_valid",
+        "activation_clarity_score_0_1",
+        "instruction_actionability_score_0_1",
+        "prose_readability_score_0_1",
+        "failure_recovery_score_0_1",
+        "safety_boundaries_score_0_1",
+        "state_repeatability_score_0_1",
+        "navigability_score_0_1",
+        "cohesion_score_0_1",
+        "modularity_composability_score_0_1",
+        "stars",
+        "forks",
+        "repo_age_days"
+      ],
+      "categorical": [
+        "inferred_language",
+        "repo_language",
+        "repo_license"
+      ]
+    }
+  },
+  "models": [
+    "DummyClassifier",
+    "LogisticRegression",
+    "RandomForest",
+    "GradientBoosting"
+  ],
+  "summary": {
+    "best_balanced_accuracy": {
+      "feature_group": "C",
+      "model": "GradientBoosting",
+      "balanced_accuracy": 0.5930843373493976,
+      "f1": 0.3882099209202013,
+      "roc_auc": 0.6383086632243259,
+      "pr_auc": 0.33355952871070293,
+      "accuracy": 0.62144128113879
+    },
+    "best_f1": {
+      "feature_group": "C",
+      "model": "LogisticRegression",
+      "balanced_accuracy": 0.5899632816982214,
+      "f1": 0.39193446754883426,
+      "roc_auc": 0.6187825588066551,
+      "pr_auc": 0.30251960178936244,
+      "accuracy": 0.5707295373665481
+    },
+    "best_roc_auc": {
+      "feature_group": "C",
+      "model": "GradientBoosting",
+      "balanced_accuracy": 0.5930843373493976,
+      "f1": 0.3882099209202013,
+      "roc_auc": 0.6383086632243259,
+      "pr_auc": 0.33355952871070293,
+      "accuracy": 0.62144128113879
+    },
+    "best_pr_auc": {
+      "feature_group": "H",
+      "model": "GradientBoosting",
+      "balanced_accuracy": 0.5865037292025244,
+      "f1": 0.3492407809110629,
+      "roc_auc": 0.6284784853700517,
+      "pr_auc": 0.37199370877195703,
+      "accuracy": 0.7330960854092526
+    },
+    "best_balanced_accuracy_by_group": {
+      "A": {
+        "model": "GradientBoosting",
+        "balanced_accuracy": 0.581746414228342,
+        "f1": 0.3746355685131195,
+        "roc_auc": 0.6185547905909352,
+        "pr_auc": 0.32706245533784806
+      },
+      "B": {
+        "model": "GradientBoosting",
+        "balanced_accuracy": 0.5754343086632243,
+        "f1": 0.37508196721311476,
+        "roc_auc": 0.5975903614457831,
+        "pr_auc": 0.28156925929786986
+      },
+      "C": {
+        "model": "GradientBoosting",
+        "balanced_accuracy": 0.5930843373493976,
+        "f1": 0.3882099209202013,
+        "roc_auc": 0.6383086632243259,
+        "pr_auc": 0.33355952871070293
+      },
+      "D": {
+        "model": "LogisticRegression",
+        "balanced_accuracy": 0.5659208261617901,
+        "f1": 0.2636363636363636,
+        "roc_auc": 0.5858439472174412,
+        "pr_auc": 0.33214898413519284
+      },
+      "E": {
+        "model": "LogisticRegression",
+        "balanced_accuracy": 0.5643534136546184,
+        "f1": 0.2626865671641791,
+        "roc_auc": 0.6055433161216294,
+        "pr_auc": 0.32949722578668805
+      },
+      "F": {
+        "model": "LogisticRegression",
+        "balanced_accuracy": 0.5643534136546184,
+        "f1": 0.2626865671641791,
+        "roc_auc": 0.6217785427423981,
+        "pr_auc": 0.3402802208682193
+      },
+      "G": {
+        "model": "RandomForest",
+        "balanced_accuracy": 0.5632587492828457,
+        "f1": 0.27472527472527475,
+        "roc_auc": 0.5748909925415949,
+        "pr_auc": 0.3072762020881803
+      },
+      "H": {
+        "model": "GradientBoosting",
+        "balanced_accuracy": 0.5865037292025244,
+        "f1": 0.3492407809110629,
+        "roc_auc": 0.6284784853700517,
+        "pr_auc": 0.37199370877195703
+      }
+    }
+  },
+  "outputs": {
+    "results_csv": "outputs/popularity-classification/results.csv",
+    "permutation_importance_csv": "outputs/popularity-classification/permutation_importance.csv",
+    "curves_json": "outputs/popularity-classification/curves.json",
+    "overlap_stats_json": "outputs/popularity-classification/overlap_stats.json",
+    "figures": "outputs/popularity-classification/figures"
+  },
+  "limitations": [
+    "Binary reuse label is a snapshot proxy, not a quality label.",
+    "Repository stars and forks are contemporaneous sample metadata.",
+    "Earliest discovery selects one repository per skill for predictors.",
+    "GroupShuffleSplit on earliest_repo yields zero shared earliest repositories between train and test.",
+    "All-occurrence repository overlap remains: 386 repositories appear among both train and test skill occurrence sets; 516/2248 test skills and 2809/10709 train skills touch a shared repository via any occurrence. Dependence across partitions is therefore not fully eliminated.",
+    "Class imbalance is addressed with class weights / sample weights and imbalance-aware metrics, not with resampling or tuning.",
+    "Single holdout split; no cross-validation or hyperparameter search.",
+    "This remains an exploratory association pending team approval."
+  ],
+  "scikit_learn_version": "1.9.1",
+  "raw_skill_text_included": false,
+  "previous_regression_unchanged": true,
+  "tracked_artifacts": {
+    "directory": "docs/artifacts/popularity-classification/",
+    "includes": [
+      "results.csv",
+      "permutation_importance.csv",
+      "overlap_stats.json",
+      "report.json",
+      "figures/"
+    ],
+    "omitted": [
+      "curves.json (large coordinate arrays kept under ignored outputs/ only)"
+    ]
+  }
+}

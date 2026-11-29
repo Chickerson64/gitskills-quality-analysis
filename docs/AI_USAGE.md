@@ -135,3 +135,13 @@ After coordinator review of metrics, the same agent computed all-occurrence
 train/test repository overlap without rerunning models, preserved compact
 results under [`docs/artifacts/popularity-regression/`](artifacts/popularity-regression/),
 updated limitations, and opened a PR for review.
+
+## 2026-11-29 · Binary reuse classification companion
+
+Cursor Cloud agent added a lightweight binary classification pipeline
+(`copy_count = 1` vs `> 1`) reusing the regression analysis frame, feature
+groups A–H, and grouped holdout. It wrote synthetic tests, produced metrics and
+figures under `outputs/popularity-classification/`, preserved compact artifacts
+in [`docs/artifacts/popularity-classification/`](artifacts/popularity-classification/),
+and updated [EXPERIMENT_LOG.md](EXPERIMENT_LOG.md). Prior regression outputs were
+not modified. Commit deferred pending coordinator review of findings.

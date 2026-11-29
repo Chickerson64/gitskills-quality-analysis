@@ -223,3 +223,34 @@ train repos; 15.4% of 2,509 test repos). 516/2,248 test skills and 2,809/10,709
 train skills touch a shared repository. Partition dependence is therefore not
 fully eliminated. Details are in `overlap_stats.json` and `report.json`
 limitations. Full pytest: 34 passed; Ruff check passed.
+
+## 2026-11-29 · Binary reuse classification companion
+
+Companion binary task on the same analysis frame and grouped holdout as the
+popularity regression: label 0 = `copy_count = 1`, label 1 = `copy_count > 1`.
+Feature groups A–H and earliest-repository `GroupShuffleSplit` (seed 17) are
+unchanged for comparability. Models: DummyClassifier (most_frequent),
+LogisticRegression (`class_weight=balanced`), RandomForest
+(`class_weight=balanced`), GradientBoosting (inverse-frequency sample weights).
+No hyperparameter search and no new data collection. Prior regression artifacts
+were left byte-identical.
+
+```sh
+PYTHONPATH=src uv run --locked python -m gitskills_quality.popularity_classification \
+  --skills-csv outputs/phase1/skill_metrics.csv \
+  --traditional-csv datasets/skills/blob_predictors.csv \
+  --jev-csv outputs/phase1/jev-defapi-full/jev_metrics.csv \
+  --jev-quality-csv outputs/phase1/jev-quality-full/jev_quality_metrics.csv \
+  --database data/agent_skills_sample.db \
+  --output-dir outputs/popularity-classification
+```
+
+Class balance: 3,368 positives / 9,589 negatives (26.0% positive) among 12,957
+eligible hashes; test set 498/2,248 positives. Dummy most-frequent accuracy is
+0.778 with balanced accuracy 0.500 and F1 0.000. Best non-dummy balanced
+accuracy: group C GradientBoosting 0.593 (ROC-AUC 0.638, PR-AUC 0.334). Best
+PR-AUC: group H GradientBoosting 0.372. Popularity-only groups D–F remain weak
+on balanced accuracy (~0.56) despite high raw accuracy from majority-class
+bias. All-occurrence repository overlap matches the regression split (386
+shared repos). Tracked artifacts:
+[`docs/artifacts/popularity-classification/`](artifacts/popularity-classification/).
