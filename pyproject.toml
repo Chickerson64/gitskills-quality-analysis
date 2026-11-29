@@ -3,7 +3,9 @@ name = "gitskills-quality-analysis"
 version = "0.1.0"
 description = "Empirical study of AI agent skills for the MSR 2027 GitSkills Mining Challenge"
 requires-python = ">=3.13,<3.14"
-dependencies = []
+dependencies = [
+    "scikit-learn>=1.7,<2",
+]
 
 [dependency-groups]
 dev = [
