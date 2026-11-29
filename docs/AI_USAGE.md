@@ -118,3 +118,44 @@ and retained both contributions to this log. It updated the README command to
 use the centralized traditional predictors, checked the 13,000-hash joins and
 reuse counts, and ran the locked tests and Ruff checks. The model source and
 checked-in datasets and exports matched their respective parent commits.
+
+## 2026-11-29 · Popularity regression pipeline
+
+Cursor Cloud agent implemented a separate exploratory copy-count regression
+comparing feature groups A–H (traditional, NLP, popularity, and combined
+repository metadata) without modifying Leo's existing model module or prior
+result paths. It acquired the pinned SQLite sample locally, selected earliest
+repositories with deterministic tie-breaks, used a repository-grouped holdout,
+wrote synthetic tests, generated consolidated CSV/figure outputs under
+`outputs/popularity-regression/`, and recorded the run in
+[EXPERIMENT_LOG.md](EXPERIMENT_LOG.md). No new scraping or model-API calls were
+made.
+
+After coordinator review of metrics, the same agent computed all-occurrence
+train/test repository overlap without rerunning models, preserved compact
+results under [`docs/artifacts/popularity-regression/`](artifacts/popularity-regression/),
+updated limitations, and opened a PR for review.
+
+## 2026-11-29 · Binary reuse classification companion
+
+Cursor Cloud agent added a lightweight binary classification pipeline
+(`copy_count = 1` vs `> 1`) reusing the regression analysis frame, feature
+groups A–H, and grouped holdout. It wrote synthetic tests, produced metrics and
+figures under `outputs/popularity-classification/`, preserved compact artifacts
+in [`docs/artifacts/popularity-classification/`](artifacts/popularity-classification/),
+and updated [EXPERIMENT_LOG.md](EXPERIMENT_LOG.md). Prior regression outputs were
+not modified. After review, the classification results were committed and pushed
+to PR #16.
+
+## 2026-11-29 · Repository star-count regression
+
+Cursor Cloud agent implemented a separate repository-level stars regression
+from aggregated skill features and non-popularity metadata, excluding stars and
+forks as predictors. It added synthetic tests, generated metrics/figures under
+`outputs/stars-regression/`, preserved compact artifacts in
+[`docs/artifacts/stars-regression/`](artifacts/stars-regression/), and updated
+[EXPERIMENT_LOG.md](EXPERIMENT_LOG.md). Previous copy-count experiments were not
+modified. After approval, stars artifacts and a verified
+[RESEARCH_RESULTS.md](RESEARCH_RESULTS.md) handoff were committed to PR #16.
+Source-comparison median paired differences in the handoff were corrected from
+the 100-repository checkpoint to the full 2,873-pair acquisition frame.
