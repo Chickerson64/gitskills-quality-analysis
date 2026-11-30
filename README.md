@@ -2,6 +2,8 @@
 
 CSU CS440 Group 18 is studying agent skills for the MSR 2027 GitSkills Mining Challenge. We ask whether we can create metrics using Typesafe AI's System One model Jev, and how they relate to skill copy count and repository stars
 
+Github Link: https://github.com/Chickerson64/gitskills-quality-analysis.git 
+
 ## Setup
 
 Install Python 3.13 and [uv](https://docs.astral.sh/uv/getting-started/installation/), then from the repository root run:
