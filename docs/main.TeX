@@ -1,0 +1,350 @@
+\documentclass[10pt,conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\AtBeginDocument{%
+  \providecommand\BibTeX{{%
+    \normalfont B\kern-0.5em{\scshape i\kern-0.25em b}\kern-0.8em\TeX}}}
+
+\usepackage[numbers,sort&compress,square]{natbib}
+\usepackage{graphicx}
+\usepackage{xurl}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[compatibility=false]{caption}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{amsmath}
+\usepackage{makecell}
+\usepackage{siunitx}
+\usepackage{stfloats}
+\usepackage{textcomp}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{url}
+\usepackage{ragged2e}
+
+\graphicspath{{Figures/}{Figures/popularity-regression/}{Figures/popularity-classification/}{Figures/stars-regression/}}
+
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\let\newline\\\arraybackslash\hspace{0pt}}m{#1}}
+\newcolumntype{C}[1]{>{\centering\let\newline\\\arraybackslash\hspace{0pt}}m{#1}}
+
+\newcommand{\MyBox}[1]{%
+\vspace{2.5mm}\noindent
+\framebox[\columnwidth][c]{%
+\parbox[b]{0.95\columnwidth}{#1}}%
+\vspace{2.5mm}}
+
+\begin{document}
+
+\title{MSR Challenge GitSkills Quality Analysis}
+
+\author{\IEEEauthorblockN{Leo Bonequi, Carter Hickerson, Vance John}}
+
+\maketitle
+
+\begin{abstract}
+Agent skills---natural-language \texttt{SKILL.md} files loaded by agentic coding systems when a user task matches the skill's description---are increasingly shared across public software repositories. Because these artifacts are written in prose rather than executable code, developers cannot validate their quality via compilers or unit tests and instead rely on community popularity proxies such as exact copy count or repository star count, which may reflect task demand or host-project visibility rather than intrinsic skill quality. In this study, we investigate whether structural and LLM-assessed quality indicators align with popularity proxies and how skills compare structurally with co-located source code. Using the pinned GitSkills sample from the MSR 2027 Mining Challenge, we analyze $13{,}000$ distinct \texttt{SKILL.md} contents ($29{,}786$ occurrences across $11{,}841$ repositories), scoring each document on nine rubric-based dimensions via TypesafeAI's \texttt{jev-1.13} model alongside six traditional size and front-matter metrics. Across $80$ regression configurations ($N = 12{,}957$ complete blobs) and repository star-count regressions ($N = 11{,}746$ repositories), no feature set outperforms a training-median baseline on mean absolute error ($\text{MAE} = 1.339$ vs.\ $\ge 1.983$ raw for copy count; $\text{MAE} = 171.60$ vs.\ $\ge 389.78$ raw for stars), whereas binary reuse classification ($\texttt{copy\_count} > 1$) achieves modest discrimination ($\text{ROC-AUC} = 0.638$). Furthermore, across $2{,}873$ verified repositories ($13{,}154$ source files), \texttt{SKILL.md} files have larger median byte sizes ($+1{,}070$ bytes) but fewer nonblank lines ($-8$) than co-located source code, with zero median difference in path age or commit touches. These findings demonstrate that popularity proxies cannot substitute for direct, task-grounded evaluation of agent skill quality.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:introduction}
+
+Agentic large language models (LLMs) increasingly rely on modular, reusable natural-language instructions to specialize their behavior for recurring software engineering workflows. Agent skills represent a widely adopted mechanism for packaging such procedural knowledge: a \texttt{SKILL.md} file specifies YAML front-matter metadata describing when the skill applies alongside Markdown instructions that an agent dynamically injects into its context window when a task matches that description~\cite{destefanis2027gitskills}. Because skills are authored in prose and published openly on GitHub, they function as a rapidly growing layer of reusable software development knowledge.
+
+This proliferation creates a practical selection problem for developers and agent harnesses. When searching for a workflow---such as code review, testing, or environment setup---practitioners frequently encounter multiple candidate \texttt{SKILL.md} files targeting the same task. Unlike source code, natural-language skills lack compilers, static type checkers, or automated test suites to verify whether their instructions are clear, actionable, safe, or effective prior to execution. In practice, users fall back on manual inspection or heuristic popularity signals such as exact file copy counts across repositories and host-repository GitHub stars. However, popularity metrics are noisy proxies: high copy counts may reflect template cloning or broad domain demand rather than well-engineered instructions, while repository stars measure interest in the surrounding software project rather than the quality of an individual skill file.
+
+Prior empirical software engineering research has examined source-code readability~\cite{buse2010learning}, documentation defects~\cite{aghajani2019software}, and repository popularity drivers~\cite{borges2016understanding}. Yet we still lack empirical evidence on whether observable structural properties and automated LLM rubric assessments of agent skills correspond to community reuse and popularity signals, or how skill files differ from the source-code files alongside which they are versioned.
+
+The GitSkills dataset~\cite{destefanis2027gitskills} enables a systematic investigation of both questions by pairing deduplicated \texttt{SKILL.md} blob contents with repository-path occurrences, host-repository metadata, and retrospective path histories. In this paper, we evaluate observable skill-quality indicators against popularity proxies and benchmark skills directly against co-located source code across two research questions:
+
+\begin{itemize}
+    \item \textbf{RQ1 (Predictive Alignment with Popularity Proxies):} \emph{Can observable structural and LLM-assessed quality indicators of \texttt{SKILL.md} files predict community popularity proxies such as exact copy count and repository star count?} We compute six traditional structural metrics and nine LLM-scored quality indicators across $13{,}000$ distinct \texttt{SKILL.md} contents, evaluating linear, regularized, and tree-based regressors and classifiers across eight feature groups against majority and median baselines.
+
+    \item \textbf{RQ2 (Structural and Evolutionary Comparison with Source Code):} \emph{How do \texttt{SKILL.md} files compare with co-located source-code files in size, age, commit activity, and exact duplication within the same verified repository snapshots?} Across $2{,}873$ verified repositories spanning nine programming languages ($13{,}154$ source files), we compute within-repository paired differences between each skill and its repository's median sampled source file.
+\end{itemize}
+
+This paper makes three main contributions:
+\begin{itemize}
+    \item \textbf{Large-scale empirical evidence on skill quality and popularity.} Across $13{,}000$ distinct \texttt{SKILL.md} contents ($12{,}957$ with complete repository metadata) and $11{,}746$ host repositories, we show that neither structural metrics nor nine LLM-assessed quality dimensions beat a median baseline in predicting exact copy counts ($\text{MAE} = 1.339$ baseline vs.\ $1.983$ best raw model; max $R^2 = 0.014$) or repository stars ($\text{MAE} = 171.60$ baseline vs.\ $389.78$ best raw model), while binary reuse classification achieves modest discrimination ($\text{ROC-AUC} = 0.638$, $\text{PR-AUC} = 0.372$).
+
+    \item \textbf{Nine-dimension rubric measurement and paired comparator pipeline.} We operationalize nine ordinal quality indicators for \texttt{SKILL.md} documents---\emph{activation clarity}, \emph{instruction actionability}, \emph{prose readability}, \emph{failure recovery}, \emph{safety boundaries}, \emph{state repeatability}, \emph{navigability}, \emph{cohesion}, and \emph{modularity-composability}---scored via TypesafeAI's \texttt{jev-1.13} model, alongside a verified historical Git-tree comparator across $2{,}873$ repositories.
+
+    \item \textbf{Reproducible research package.} We provide deterministic dataset validation scripts, SHA-256 checksums, JSON rubric definitions, derived predictor tables, and evaluation scripts for full replication.
+\end{itemize}
+
+\section{Background and Related Work}
+\label{sec:background}
+
+\textbf{Documentation and Natural-Language Artifacts in Software Repositories.}
+Natural-language artifacts such as README files, API guides, and inline comments play a critical role in software comprehension and reuse, yet frequently suffer from ambiguity, incompleteness, and structural drift~\cite{aghajani2019software}. Classical readability formulas such as Flesch Reading Ease~\cite{flesch1948new} measure surface syntactic complexity via sentence and syllable length, while software-specific readability models combine structural and lexical features to approximate human comprehension of source code~\cite{buse2010learning}. More broadly, studies of code naturalness highlight both parallels and structural distinctions between formal programming languages and natural-language software artifacts~\cite{allamanis2018survey}. Agent skills extend this paradigm: unlike passive human documentation, \texttt{SKILL.md} files act as executable-by-proxy control prompts whose structural clarity directly governs autonomous tool invocation~\cite{destefanis2027gitskills}.
+
+\textbf{Repository Popularity Proxies vs.\ Artifact Quality.}
+In empirical mining of software repositories, community engagement metrics such as GitHub stars, forks, and file clone counts are widely used as operational proxies for project adoption and relevance. However, Borges et al.~\cite{borges2016understanding} show that repository star counts are heavily skewed and strongly driven by application domain, organization visibility, and repository age rather than isolated file quality. Similarly, exact blob duplication across repositories captures template propagation, forks, and bundled skill registries without distinguishing high-utility skills from boilerplate copies.
+
+\textbf{LLM-as-a-Judge Quality Evaluation.}
+Recent work demonstrates that rubric-guided LLMs can score open-ended natural-language outputs across granular qualitative dimensions with high consistency~\cite{zheng2023judging}. Whereas general LLM judges generate free-form critiques, decision-oriented scoring models output calibrated probability distributions over discrete ordinal anchors. Our study bridges these lines of work by combining deterministic structural metrics with nine rubric-anchored LLM quality scores on the GitSkills corpus~\cite{destefanis2027gitskills}, testing whether intrinsic document quality aligns with community reuse proxies (RQ1) and how skill artifacts compare structurally with co-located source files (RQ2).
+
+\section{Research Design}
+\label{sec:design}
+
+Our study follows a four-stage empirical pipeline: (1) deterministic acquisition and validation of the pinned GitSkills SQLite sample; (2) extraction of traditional structural predictors and nine LLM-scored quality indicators per distinct content hash; (3) group-aware predictive modeling of exact copy count, binary reuse, and repository star count (RQ1); and (4) historical Git-tree reconstruction and paired comparison against co-located source files across nine programming languages (RQ2).
+
+\begin{table}[htb]
+\centering
+\caption{Construction of the GitSkills Analysis Samples and Cohorts.}
+\label{tab:data}
+\small
+\begin{tabular}{lrr}
+\toprule
+\textbf{Dataset / Selection Stage} & \textbf{Unit} & \textbf{N} \\
+\midrule
+Full GitSkills archive (July 2026) & Occurrences & 3,797,117 \\
+Full GitSkills distinct contents & Blobs & 1,877,981 \\
+Pinned GitSkills SQLite sample & Occurrences & 29,786 \\
+Pinned sample distinct contents (Jev scored) & Blobs & 13,000 \\
+Pinned sample repositories & Repos & 11,841 \\
+\midrule
+Copy-count \& binary reuse analysis frame & Blobs & 12,957 \\
+\quad Train / Test split (grouped by earliest repo) & Blobs & 10,709 / 2,248 \\
+Repository star-count analysis frame & Repos & 11,746 \\
+\quad Train / Test split (repository holdout) & Repos & 9,396 / 2,350 \\
+\midrule
+Source-code comparator frozen 9-language frame & Repos & 3,743 \\
+Successfully paired skill--source repositories & Repos & 2,873 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Data Selection and Sampling}
+\label{sec:data}
+
+We analyze the official GitSkills sample dataset~\cite{destefanis2027gitskills}, collected from public GitHub repositories between July 9 and July 20, 2026 UTC (pinned revision \texttt{fff3df93beee}). Whereas the full GitSkills archive comprises $3{,}797{,}117$ \texttt{SKILL.md} occurrences across $282{,}200$ repositories ($1{,}877{,}981$ distinct Git blob hashes), the pinned SQLite sample selects the $13{,}000$ lexicographically lowest distinct Git blob SHA-1 hashes and retains all observed occurrences of those blobs.
+
+Table~\ref{tab:data} summarizes our analysis units and sample sizes across stages:
+\begin{itemize}
+    \item \textbf{Pinned Sample Baseline ($13{,}000$ Blobs / $29{,}786$ Occurrences / $11{,}841$ Repositories):} Every distinct blob hash (\texttt{file\_sha}) has exactly one flagged representative occurrence (\texttt{dedup\_primary = 1}) whose UTF-8 content was cryptographically verified against its Git blob SHA-1. Across the $13{,}000$ blobs, $9{,}622$ ($74.02\%$) are singletons and $3{,}378$ ($25.98\%$) occur multiple times ($20{,}164$ total occurrences; $2{,}854$ cross-repository groups; median $1$, 90th percentile $4$, maximum $188$). Usable current-path commit histories exist for $3{,}010$ ($23.15\%$) representatives ($1{,}755/1{,}762$ canonical paths, $813/7{,}416$ \texttt{skills-dir} paths, and $442/3{,}822$ other paths).
+
+    \item \textbf{RQ1 Blob-Level Analysis Frame ($N = 12{,}957$ Blobs):} To join repository-level context without arbitrarily picking a multi-copy host, each distinct blob is linked to its earliest observed repository ordered by $(\texttt{discovered\_at}, \texttt{repo\_full\_name}, \texttt{path})$. Excluding $43$ hashes whose earliest repository lacked complete metadata yields $12{,}957$ blobs across $7{,}743$ distinct earliest repositories.
+
+    \item \textbf{RQ1 Repository-Level Stars Frame ($N = 11{,}746$ Repositories):} Aggregating distinct skill blobs per repository and excluding $37$ repositories with missing metadata and $58$ with negative apparent repository age yields $11{,}746$ repositories.
+
+    \item \textbf{RQ2 Source-Code Comparator Cohort ($3{,}743$ Attempted / $2{,}873$ Paired Repositories):} An offline eligibility audit across all $11{,}841$ repositories showed that requiring non-fork status, an allowlisted permissive license (\texttt{MIT}, \texttt{Apache-2.0}, \texttt{BSD-2-Clause}, \texttt{BSD-3-Clause}, or \texttt{ISC}), exact \texttt{SKILL.md} filename, standard path, valid front matter, and $1\text{ B}--128\text{ KiB}$ size across Python, TypeScript, and JavaScript yielded $2{,}108$ repositories. Expanding to nine languages (adding Shell, Rust, Go, C\#, C++, and Java) while retaining location class and front-matter validity as analytical strata produced a frozen manifest of $3{,}743$ repositories (one deterministically ranked skill occurrence per repository), of which $2{,}873$ yielded verified historical Git trees with at least one eligible same-language source file ($13{,}154$ source files total).
+\end{itemize}
+
+\subsection{Measurement and Feature Definitions}
+\label{sec:data_analysis}
+
+For each distinct \texttt{SKILL.md} content, we extract three categories of predictors while excluding retrospective path histories and target-derived counts from the feature matrix to prevent target leakage:
+
+\textbf{1. Traditional Structural Metrics (6 features):} Computed directly from verified UTF-8 bytes and upstream parser metadata: \texttt{file\_bytes} (UTF-8 byte length), \texttt{characters} (Unicode code points), \texttt{physical\_lines} (LF-delimited line count), \texttt{nonblank\_lines} (lines containing non-whitespace characters), \texttt{body\_chars} (character count after stripping YAML front matter), and \texttt{frontmatter\_valid} (binary structural validity indicator).
+
+\textbf{2. LLM-Based Quality Rubrics (9 scores + language):} Using TypesafeAI's \texttt{typesafe/jev-1.13} model via Defapi's typed Decisions API, each representative \texttt{SKILL.md} document is treated strictly as inert data and scored independently on nine ordinal rubrics with five ordered anchors ($0$--$4$). Each probability-weighted expected score is normalized to $[0,1]$ by dividing by $4$:
+\begin{enumerate}
+    \item \emph{Activation clarity}: precision of invocation triggers, preconditions, and scope boundaries.
+    \item \emph{Instruction actionability}: specificity, ordering, and verifiable expected results of directions.
+    \item \emph{Prose readability}: clarity and organization of natural-language prose for a technical audience.
+    \item \emph{Failure recovery}: proportionate guidance for diagnosing, recovering from, or escalating failures.
+    \item \emph{Safety boundaries}: clear, proportionate safeguards for sensitive data, permissions, or risky side effects.
+    \item \emph{State and repeatability}: explanation of persistent state, idempotency/reruns, and cleanup.
+    \item \emph{Navigability}: structural scanability via headings and logical grouping.
+    \item \emph{Cohesion}: focus on a single coherent skill purpose without unrelated digressions.
+    \item \emph{Modularity and composability}: clear separation and dependency boundaries across reusable sub-components.
+\end{enumerate}
+We also include \texttt{inferred\_language}, estimated via deterministic \texttt{langdetect} (\texttt{seed=0}, $\ge 200$ alphabetic characters, probability $\ge 0.90$) after stripping YAML front matter, fenced/indented code blocks, inline code spans, and URLs ($10{,}935$ English, $307$ Simplified Chinese, $177$ German, $173$ Japanese, $897$ unclassified).
+
+\textbf{3. Repository Metadata (5 features):} From the earliest observed repository (or host repository in stars regression): snapshot \texttt{stars}, \texttt{forks}, \texttt{repo\_age\_days} (days from repository creation to skill discovery), primary \texttt{repo\_language}, and detected \texttt{repo\_license}.
+
+\subsection{Modeling Protocol and Comparator Design}
+\label{sec:modeling}
+
+\textbf{RQ1 Predictive Evaluation.}
+First, we replicate a baseline random distinct-hash holdout ($80/20$ split, \texttt{seed=17}; $10{,}400$ train / $2{,}600$ test blobs) using a $200$-tree \texttt{RandomForestRegressor} (\texttt{min\_samples\_leaf=2})~\cite{breiman2001random} against a training-median \texttt{DummyRegressor} for both \texttt{copy\_count} and \texttt{repository\_count}~\cite{pedregosa2011scikit}. Second, to eliminate shared earliest repositories across partitions, we apply \texttt{GroupShuffleSplit} grouped by \texttt{earliest\_repo} (\texttt{seed=17}, $20\%$ test; $10{,}709$ train / $2{,}248$ test blobs; $0$ shared earliest repositories) across eight feature subsets: \textbf{A} (Traditional, $6$ features), \textbf{B} (NLP: $9$ Jev scores + \texttt{inferred\_language}), \textbf{C} (Traditional + NLP), \textbf{D} (Stars only), \textbf{E} (Forks only), \textbf{F} (Stars + Forks), \textbf{G} (Repository metadata: stars, forks, age, language, license), and \textbf{H} (All combined features). Across Groups A--H, we evaluate five regressors (\texttt{DummyRegressor} median, \texttt{LinearRegression}, \texttt{Ridge}, \texttt{RandomForest}, and \texttt{GradientBoosting}~\cite{friedman2001greedy}) on both raw and $\log(1+y)$-transformed \texttt{copy\_count} (reporting MAE, RMSE, and $R^2$ on the original count scale) and four classifiers (\texttt{DummyClassifier} majority, class-balanced \texttt{LogisticRegression}, class-balanced \texttt{RandomForest}, and inverse-frequency sample-weighted \texttt{GradientBoosting}) on binary reuse ($\texttt{copy\_count} > 1$). Third, for repository star-count regression ($N = 11{,}746$; $9{,}396$ train / $2{,}350$ test repositories), numeric skill features are averaged per repository, \texttt{stars} and \texttt{forks} are excluded as predictors, and four feature groups (A--C plus D: Skill + non-popularity metadata) are evaluated.
+
+\textbf{RQ2 Paired Source-Code Comparison.}
+For each repository in the frozen $3{,}743$-repository frame, we resolve the latest default-branch commit at or before \texttt{discovered\_at}, verify that the recursive Git tree contains the exact \texttt{SKILL.md} blob SHA-1 and a root \texttt{LICENSE}/\texttt{COPYING} file, and sample up to five same-language source blobs ($\le 128\text{ KiB}$, excluding vendor, build, generated, minified, and nested skill paths). We compute whole-file bytes, physical lines, nonblank lines, within-tree exact blob matches, and API-visible path age and commit touches at the verified commit, summarizing within-repository paired differences ($\text{skill} - \text{median source file}$) with $500$-draw repository bootstrap $95\%$ confidence intervals (\texttt{seed=2027}).
+
+\section{Results}
+\label{sec:results}
+
+\subsection{RQ1: Predicting Copy Counts, Reuse, and Repository Stars}
+\label{sec:results_rq1}
+
+\textbf{Initial Random-Split Baseline ($N = 13{,}000$).}
+In the initial random hash split ($2{,}600$ test blobs), the $200$-tree Random Forest trained on size, front-matter, and all nine Jev indicators yields $\text{MAE} = 2.0106$, $\text{RMSE} = 6.1517$, and $R^2 = -0.0152$ for \texttt{copy\_count}, compared with $\text{MAE} = 1.1873$, $\text{RMSE} = 6.2198$, and $R^2 = -0.0378$ for the training-median baseline. For \texttt{repository\_count}, the Random Forest achieves $\text{MAE} = 1.2853$, $\text{RMSE} = 3.9575$, and $R^2 = -0.0076$ versus $\text{MAE} = 0.7473$, $\text{RMSE} = 4.0128$, and $R^2 = -0.0359$ for the median baseline. Thus, while the forest slightly reduces RMSE by dampening extreme tail errors, it fails to improve upon constant median prediction on MAE or explained variance.
+
+\begin{table}[htb]
+\centering
+\caption{Held-Out Copy-Count Regression Performance ($N = 12{,}957$ Distinct Blobs; $2{,}248$ Test Blobs, Grouped by Earliest Repository).}
+\label{tab:copy_reg}
+\small
+\begin{tabular}{llrrr}
+\toprule
+\textbf{Feature Group} & \textbf{Best Model} & \textbf{MAE} & \textbf{RMSE} & \textbf{$R^2$} \\
+\midrule
+\multicolumn{5}{l}{\textit{Baseline (Original Scale)}} \\
+Dummy (Training Median) & Median & \textbf{1.339} & 7.339 & $-0.032$ \\
+\midrule
+\multicolumn{5}{l}{\textit{Raw Target Models (Best Raw MAE per Group)}} \\
+A: Traditional (6) & Ridge & 2.070 & 7.211 & $0.004$ \\
+B: NLP (9 Jev + Lang) & Ridge & 2.131 & 7.222 & $0.002$ \\
+C: Traditional + NLP & Grad.\ Boost. & 2.056 & 7.278 & $-0.014$ \\
+D: GitHub Stars Only & Linear Reg. & 2.099 & 7.228 & $-0.000$ \\
+E: GitHub Forks Only & Linear Reg. & 2.100 & 7.228 & $-0.000$ \\
+F: Stars + Forks & Linear Reg. & 2.099 & 7.228 & $-0.000$ \\
+G: Repo Metadata & Ridge & 1.983 & 7.218 & $0.002$ \\
+H: All Features & Ridge (Best $R^2$) & 2.021 & \textbf{7.178} & \textbf{0.014} \\
+\midrule
+\multicolumn{5}{l}{\textit{Log1p-Trained Models (Evaluated on Original Count Scale)}} \\
+C: Traditional + NLP & Grad.\ Boost. & 1.594 & 7.244 & $-0.005$ \\
+G: Repo Metadata & Grad.\ Boost. & 1.546 & 7.289 & $-0.017$ \\
+H: All Features & Grad.\ Boost. & 1.541 & 7.271 & $-0.012$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Feature-Group Copy-Count Regression ($N = 12{,}957$).}
+Across the $12{,}957$ eligible blobs, \texttt{copy\_count} is heavily right-skewed: $9{,}589$ blobs ($74.01\%$) appear once, with a median of $1.0$, mean of $2.29$ ($\text{SD} = 6.41$), 90th percentile of $4.0$, and maximum of $188$. As shown in Table~\ref{tab:copy_reg} and Fig.~\ref{fig:reg_overview}, the training-median dummy baseline achieves the lowest MAE ($1.339$) across all $80$ model--feature--transform combinations. Among raw-target models, Repository Metadata (Group G, Ridge) achieves the lowest MAE ($1.983$), while combining all skill and repository features (Group H, Ridge) yields the highest explained variance at $R^2 = 0.014$ ($\text{RMSE} = 7.178$). Stars-only (Group D), forks-only (Group E), and stars+forks (Group F) models yield $R^2 < 0$, confirming that host-repository popularity provides virtually no linear or nonlinear predictive power for skill copy counts. Training on $\log(1 + \texttt{copy\_count})$ reduces Gradient Boosting MAE to $1.541$ (Group H), but $R^2$ remains negative ($-0.012$). Bivariate correlations with \texttt{copy\_count} are uniformly weak across all predictors (Pearson $r = 0.051$ for prose readability, $0.049$ for nonblank lines, $0.044$ for valid front matter, $0.013$ for stars, and $0.011$ for forks).
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=\columnwidth]{model_comparison_raw.png}
+    \caption{Held-out MAE and $R^2$ across feature groups A--H and regression models for raw copy-count prediction ($N = 12{,}957$).}
+    \label{fig:reg_overview}
+\end{figure}
+
+\textbf{Binary Reuse Classification and Repository Stars ($N = 12{,}957$ and $N = 11{,}746$).}
+Recasting reuse as binary classification ($\texttt{copy\_count} = 1$ vs.\ $> 1$; $3{,}368$ positives, $25.99\%$ overall; $498/2{,}248 = 22.15\%$ in test) reveals modest discriminative signal (Table~\ref{tab:cls_stars} and Fig.~\ref{fig:cls_overview}). Whereas the majority-class dummy baseline scores $0.500$ balanced accuracy and $0.000$ F1 ($0.778$ raw accuracy), combining traditional structural metrics with the nine Jev indicators (Group C, Gradient Boosting) achieves the highest balanced accuracy ($0.593$) and ROC-AUC ($0.638$, $\text{PR-AUC} = 0.334$), while Group C Logistic Regression achieves the highest F1 ($0.392$) and Group H Gradient Boosting reaches $\text{PR-AUC} = 0.372$ (vs.\ $0.222$ no-skill baseline).
+
+In contrast, predicting host-repository GitHub stars ($N = 11{,}746$ repositories; $54.24\%$ zero stars, median $0$, mean $235.30$, maximum $196{,}579$) from aggregated skill features and non-popularity metadata fails to beat the median baseline ($\text{MAE} = 171.60$). Raw-target regressors suffer severe tail sensitivity ($\text{MAE} = 389.78$--$425.08$), while $\log(1 + \texttt{stars})$ models converge back to the median baseline ($\text{MAE} = 171.81$--$172.05$, $R^2 \approx -0.005$). Repository age is the strongest correlate of stars (Pearson $r = 0.112$, Spearman $\rho = 0.267$), whereas intrinsic skill metrics exhibit near-zero association.
+
+\begin{table}[htb]
+\centering
+\caption{Binary Reuse Classification ($N = 12{,}957$) and Repository Star-Count Regression ($N = 11{,}746$).}
+\label{tab:cls_stars}
+\small
+\begin{tabular}{llrrrr}
+\toprule
+\textbf{Task / Group} & \textbf{Model} & \textbf{Bal.\ Acc} & \textbf{F1} & \textbf{ROC} & \textbf{PR-AUC} \\
+\midrule
+\multicolumn{6}{l}{\textit{Binary Reuse Classification (\texttt{copy\_count} $= 1$ vs.\ $> 1$; $25.99\%$ Pos.)}} \\
+Majority Baseline & Dummy & 0.500 & 0.000 & 0.500 & 0.222 \\
+A: Traditional & Grad.\ Boost. & 0.582 & 0.375 & 0.619 & 0.327 \\
+B: NLP (9 Jev) & Grad.\ Boost. & 0.575 & 0.375 & 0.598 & 0.282 \\
+C: Trad.\ + NLP & Grad.\ Boost. & \textbf{0.593} & 0.388 & \textbf{0.638} & 0.334 \\
+C: Trad.\ + NLP & Logistic Reg. & 0.590 & \textbf{0.392} & 0.619 & 0.303 \\
+F: Stars + Forks & Logistic Reg. & 0.564 & 0.263 & 0.622 & 0.340 \\
+G: Repo Metadata & Random Forest & 0.563 & 0.275 & 0.575 & 0.307 \\
+H: All Features & Grad.\ Boost. & 0.587 & 0.349 & 0.628 & \textbf{0.372} \\
+\midrule
+\textbf{Stars Regression} & \textbf{Model} & \textbf{MAE} & \textbf{RMSE} & \textbf{$R^2$} & --- \\
+\midrule
+Baseline (Raw) & Dummy Median & \textbf{171.60} & 2212.5 & $-0.013$ & --- \\
+B: NLP (Raw) & Grad.\ Boost. & 389.78 & 2267.8 & $-0.065$ & --- \\
+A: Trad.\ (Raw) & Ridge & 397.33 & \textbf{2200.3} & \textbf{-0.002} & --- \\
+D: All Non-Pop.\ ($\log 1p$) & Grad.\ Boost. & 171.81 & 2203.5 & $-0.005$ & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=\columnwidth]{metric_comparison.png}
+    \caption{Classification performance (balanced accuracy, F1, ROC-AUC, and PR-AUC) across feature groups A--H for binary skill reuse ($\texttt{copy\_count} > 1$).}
+    \label{fig:cls_overview}
+\end{figure}
+
+\subsection{RQ2: Paired Structural and History Comparison with Source Code}
+\label{sec:results_rq2}
+
+Across the frozen $3{,}743$-repository nine-language comparator cohort, $2{,}873$ repositories yielded verified historical Git trees with both the expected \texttt{SKILL.md} blob and at least one eligible same-language source file ($13{,}154$ source files; $2{,}871$ pairs with complete path histories). Table~\ref{tab:source_comp} reports the within-repository paired differences ($\text{skill} - \text{median source file}$).
+
+\begin{table}[htb]
+\centering
+\caption{Paired Differences (\texttt{SKILL.md} Minus Median Repository Source File) Across $2{,}873$ Verified Repositories ($13{,}154$ Source Files).}
+\label{tab:source_comp}
+\small
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Structural / History Metric} & \textbf{Pairs} & \textbf{Median Diff.} & \textbf{Mean Diff.} \\
+\midrule
+File size (UTF-8 bytes) & 2,873 & $+1{,}070$ & $+1{,}836.00$ \\
+Physical lines & 2,873 & $+5$ & $+11.66$ \\
+Nonblank lines & 2,873 & $-8$ & $-8.67$ \\
+Approximate path age (days) & 2,871 & $0$ & $-38.11$ \\
+Collected path touches (commits) & 2,871 & $0$ & $+0.23$ \\
+Within-tree exact blob matches & 2,873 & $0$ & $+0.05$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\texttt{SKILL.md} documents are substantially larger in byte volume than co-located source files (median difference $+1{,}070$ bytes; mean $+1{,}836.00$ bytes) and slightly longer in physical lines ($+5$ median; $+11.66$ mean), yet contain fewer nonblank lines ($-8$ median; $-8.67$ mean), reflecting Markdown paragraph spacing, headings, and fenced code blocks. Evolutionary metrics show zero median divergence: median paired path age difference is $0$ days (mean $-38.11$ days, indicating that mean skill paths are newer than long-lived source files in older repositories), median commit touch difference is $0$ (mean $+0.23$), and median within-tree exact blob duplication difference is $0$ (mean $+0.05$).
+
+\MyBox{
+\textbf{Main Findings.}
+Neither structural document features nor nine LLM-assessed quality indicators outperform a training-median baseline in predicting exact skill copy counts ($R^2 \le 0.014$) or repository star counts ($R^2 < 0$), though combining structural and LLM metrics yields modest signal for distinguishing repeated from singleton skills ($\text{ROC-AUC} = 0.638$). Within the same repositories ($N = 2{,}873$), \texttt{SKILL.md} files carry more bytes ($+1{,}070$ median) but fewer nonblank lines ($-8$ median) than source code, with identical median path age and commit frequency.
+}
+
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Interpretation of the Findings}
+\label{sec:interpretation}
+
+\textbf{Why Popularity Proxies Diverge from Document Quality.}
+The near-zero variance explained across copy-count and star-count regressions indicates that community popularity signals and intrinsic document quality measure fundamentally different phenomena. Exact copy counts are dominated by extreme skew ($74.01\%$ singletons vs.\ a few viral templates reaching $188$ copies) and are likely driven by task breadth, ecosystem bundling (e.g., starter kits that copy dozens of skills simultaneously), and repository visibility rather than whether an individual \texttt{SKILL.md} specifies clear failure recovery or safety boundaries. Conversely, GitHub stars accrue to the host repository's primary software product~\cite{borges2016understanding}; a popular repository may include a brief or unpolished \texttt{SKILL.md}, while a carefully structured skill may reside in a newly created or niche repository with zero stars.
+
+\textbf{Signal in Binary Reuse vs.\ Continuous Count Prediction.}
+Although continuous copy counts resist regression, binary classification (\texttt{copy\_count} $> 1$) shows that combining traditional structural properties with LLM rubric scores (Group C) improves discrimination ($\text{ROC-AUC} = 0.638$) over popularity-only features (Groups D--F). Multi-copy skills tend to exhibit more complete structural packaging (valid front matter, higher prose readability, and fuller instructional bodies) than one-off local drafts, even though the exact multiplicity of copies is governed by external distribution dynamics.
+
+\textbf{Skills as Structured Prose Artifacts.}
+Our RQ2 comparator results reinforce that \texttt{SKILL.md} files behave structurally as rich Markdown documentation rather than dense executable modules: higher byte-per-line density and lower nonblank line counts reflect explanatory prose, bulleted procedures, and YAML front matter, while zero median age and commit differences indicate that skills are typically committed alongside the codebases they support rather than maintained on a separate lifecycle.
+
+\subsection{Implications}
+\label{sec:implications}
+
+\textbf{For Developers and Skill Authors.}
+Practitioners selecting skills from public catalogs should not treat repository star counts or raw copy counts as guarantees of instructional clarity, safety boundaries, or failure handling. Inspecting structural completeness (valid front matter, explicit triggers, and verifiable postconditions) is essential when adopting third-party skills.
+
+\textbf{For AI Coding-Tool and Marketplace Builders.}
+Agent harnesses and skill registries should avoid ranking candidate skills solely by stars or clone counts. Integrating automated static linters (front-matter and section checks) alongside lightweight rubric scorers can surface well-specified skills that lack repository-level popularity.
+
+\textbf{For Researchers.}
+Because community popularity proxies cannot validate automated quality metrics, future benchmarks must pair skill corpora with human expert annotations and downstream task-execution success rates in sandboxed agent environments.
+
+\section{Threats to Validity}
+\label{sec:threats}
+
+\textbf{Construct Validity.}
+Exact Git blob copy count captures byte-identical duplication within the July 2026 GitSkills sample and misses paraphrased adaptations, private repositories, and unindexed forks. Similarly, the nine \texttt{jev-1.13} rubric scores reflect model-assessed document properties rather than human-validated quality or runtime agent task completion.
+
+\textbf{Internal Validity.}
+Although \texttt{GroupShuffleSplit} eliminated shared \texttt{earliest\_repo} identifiers between train and test partitions ($0$ overlap), post-hoc auditing revealed that $386$ repositories still appear across both partitions via non-earliest copied occurrences ($15.4\%$ of test repositories), and $1{,}204$ skill hashes cross partitions in the repository-level star split ($36.3\%$ of test hashes). In addition, heuristic language detection (\texttt{langdetect}) is uncalibrated on mixed Markdown/code documents, and all experiments use a single deterministic holdout split (\texttt{seed=17}) without cross-validation.
+
+\textbf{External Validity.}
+The GitSkills sample selects the $13{,}000$ lexicographically lowest blob hashes from public GitHub Code Search results~\cite{destefanis2027gitskills}, and the RQ2 comparator cohort ($3{,}743$ repositories) is restricted to nine programming languages and five permissive licenses. Findings may not generalize to private enterprise skill libraries or rapidly evolving agent ecosystems post-July 2026.
+
+\textbf{Conclusion Validity.}
+Extreme zero-inflation in stars ($54.24\%$ zero) and singleton dominance in copy counts ($74.01\%$ equal to $1$) make MAE heavily favor constant median baselines; we therefore report RMSE, $R^2$, $\log(1+y)$ transforms, and imbalance-aware classification metrics (balanced accuracy, ROC-AUC, PR-AUC) alongside MAE.
+
+\section{Ethical Considerations}
+\label{sec:ethics}
+
+All analyzed data originate from the public GitSkills MSR 2027 dataset~\cite{destefanis2027gitskills} and public GitHub repositories. To protect developer privacy and respect upstream licensing, our analysis operates exclusively on aggregate metrics and content hashes: raw \texttt{SKILL.md} text and author usernames are omitted from all released CSVs, logs, and figures. During LLM scoring, public skill texts were transmitted to Defapi's Decisions API with explicit prompt-injection safeguards instructing the model to treat documents strictly as passive data rather than executable instructions. For RQ2 source comparisons, repositories lacking an allowlisted permissive license were excluded, and retrieved source blobs were kept inert in local caches.
+
+\section{Replication Package}
+\label{sec:replication}
+
+Our complete codebase, SHA-256 provenance manifests, JSON rubric definitions, and tracked result artifacts are available in our public repository at \url{https://github.com/Chickerson64/gitskills-quality-analysis}. Using Python 3.13 and \texttt{uv}, researchers can deterministically reproduce the sample validation (\texttt{gitskills\_quality.sample}), traditional metrics (\texttt{traditional.py}), nine-dimension Jev scoring (\texttt{jev\_metrics.py} and \texttt{jev\_quality\_metrics.py}), predictive experiments (\texttt{model.py}, \texttt{popularity\_regression.py}, \texttt{popularity\_classification.py}, \texttt{stars\_regression.py}), and nine-language comparator summaries (\texttt{comparison\_full.py}).
+
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+
+We investigated whether structural metrics and nine LLM-assessed quality indicators of \texttt{SKILL.md} files align with community popularity proxies across $13{,}000$ distinct blobs in the GitSkills dataset (RQ1) and how skills compare structurally with co-located source code across $2{,}873$ verified repositories (RQ2). Neither structural features nor LLM quality scores outperform a median baseline in predicting exact copy counts or repository star counts, whereas binary reuse classification achieves modest discrimination ($\text{ROC-AUC} = 0.638$), and paired source comparisons show that skills carry greater byte volume ($+1{,}070$ median bytes) but fewer nonblank lines ($-8$ median) than source files.
+
+Future work should move beyond observational popularity proxies by constructing human-annotated gold standards and evaluating skills directly through execution-based agent benchmarks (measuring task pass rates, token efficiency, and safety compliance). Incorporating semantic topic clustering to control for task demand will also clarify how domain popularity interacts with intrinsic instructional quality.
+
+\bibliographystyle{IEEEtranN}
+\bibliography{References}
+
+\end{document}
